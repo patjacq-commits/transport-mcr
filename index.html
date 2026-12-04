@@ -18,7 +18,7 @@ main{max-width:860px;margin:0 auto;padding:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px}
 .bandeau{background:var(--warn-bg);border:2px solid #f0c27a;border-radius:12px;padding:14px 16px;margin-bottom:18px;transition:background .3s,border-color .3s}
 .bandeau b{color:var(--red-dark)}
-form.manque-on #f-naiss .req, form.manque-on #f-fact .req{display:none}
+form.manque-on #f-fact .req{display:none}
 .habituel{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f4f6f8;border:1px solid #d9dde3;border-radius:10px;padding:10px 12px;margin:10px 0}
 .habituel .hab-lbl{font-weight:bold}.habituel .hab-fort{color:var(--red-dark);font-weight:bold}
 .pg-bar{display:flex;gap:8px;margin:0 0 14px}
@@ -308,15 +308,15 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
           <label class="choice"><input type="radio" name="premier" value="Non"><span>Non</span></label>
         </div><p class="err"></p>
       </div>
-      <label class="coche" id="f-manque-case"><input type="checkbox" id="c-manque"><span><b>Résident arrivé récemment : il me manque encore des informations</b><span class="hint" style="display:block">Date de naissance, facturation… Vous pouvez créer la demande sans ces informations et les transmettre plus tard.</span></span></label>
+      <label class="coche" id="f-manque-case"><input type="checkbox" id="c-manque"><span><b>Résident arrivé récemment : il me manque encore des informations</b><span class="hint" style="display:block">Facturation… Vous pouvez créer la demande sans ces informations et les transmettre plus tard. La date de naissance reste obligatoire (elle figure sur la carte d'identité).</span></span></label>
       <div class="sous-coche" id="f-manque" hidden>
-        <p class="hint" style="margin:0 0 8px">La date de naissance et la facturation ne sont plus obligatoires. Remplissez ce que vous avez déjà. Un rappel vous sera proposé pour transmettre le reste.</p>
+        <p class="hint" style="margin:0 0 8px">La facturation n'est plus obligatoire. Remplissez ce que vous avez déjà. Un rappel vous sera proposé pour transmettre le reste.</p>
         <div class="field" id="f-manque-autre"><label>Autre information manquante <span class="hint">Facultatif – ex. numéro de mutuelle, personne de contact</span><input type="text" id="manque-autre" maxlength="100"></label><p class="err"></p></div>
       </div>
       <label class="coche" id="f-bimchange" hidden style="border:none;margin:-6px 0 6px 8px"><input type="checkbox" id="c-bimchange"><span>Le <b>statut BIM</b> de ce résident a changé <span class="hint" style="display:inline">(facultatif)</span></span></label>
       <div class="field sous-coche" id="f-bim" hidden><label>Ancienne vignette de mutuelle <span class="hint">Facultatif – seulement si le résident a encore une ancienne vignette avec 6 chiffres, ex. 110110 (les barres s'ajoutent toutes seules). Les nouvelles vignettes n'ont plus ces chiffres.</span><input type="text" id="vignette" inputmode="numeric" maxlength="7" placeholder="000/000"></label><p class="err"></p>
         <div id="bim-res" hidden></div>
-        <div id="bim-att" class="bandeau" style="margin:10px 0 0">📄 <b>Attestation de la mutuelle à fournir.</b> Le statut BIM doit être confirmé par la mutuelle. La maison de repos ou la famille du résident la demande à la mutuelle et l'envoie dès réception, par mail à <span data-cfg="email"></span> ou par courrier à la <span data-cfg="destNom"></span>, <span data-cfg="destAdr"></span>.</div>
+        <div id="bim-att" class="bandeau" style="margin:10px 0 0">📄 <b>Attestation de la mutuelle à envoyer le plus rapidement possible.</b> Sans elle, la réduction BIM ne pourra pas être accordée. Demandez-la à la mutuelle puis envoyez-la dès réception, par mail à <span data-cfg="email"></span> ou par courrier à la <span data-cfg="destNom"></span>, <span data-cfg="destAdr"></span>.</div>
       </div>
 
       <fieldset class="cadre-chaise" id="f-fact" hidden>
@@ -502,6 +502,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
       <h2><span class="num">🕐</span>Modifier une demande déjà envoyée</h2>
       <p class="hint" style="margin-top:-6px">Le transport est déjà réservé : pas de délai minimum, même pour un changement de date.</p>
 
+      <div class="habituel" id="mo-recents" hidden><b>Mes demandes récentes</b> <span class="hint">Cliquez sur celle à modifier : tout se remplit.</span><div class="chips" id="mo-recents-btns"></div></div>
       <h3 style="margin:10px 0 4px">Le bénéficiaire</h3>
       <div class="grid">
         <div class="field" id="f-mo-nom"><label>NOM <span class="req">*</span><input type="text" id="mo-nom" maxlength="50" style="text-transform:uppercase"></label><p class="err"></p></div>
@@ -545,10 +546,9 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
         <div class="sous-coche" id="b-accomp" hidden>
           <div class="field" id="f-mo-accomp"><label>Accompagnants <span class="req">*</span><span class="hint">ex. sa fille l'accompagne, plus d'accompagnant…</span><input type="text" id="mo-accomp" spellcheck="true" maxlength="150"></label><p class="err"></p></div>
         </div>
-        <label class="coche"><input type="checkbox" class="mq" id="mq-infos" data-b="b-infos"><span><b>Informations du résident à compléter</b> (date de naissance, facturation…)</span></label>
+        <label class="coche"><input type="checkbox" class="mq" id="mq-infos" data-b="b-infos"><span><b>Informations du résident à compléter</b> (facturation, mutuelle…)</span></label>
         <div class="sous-coche" id="b-infos" hidden>
           <div class="field" id="f-mo-infos"><p class="hint" style="margin:0 0 6px">Remplissez ce que vous avez maintenant (au moins une case).</p><p class="err"></p>
-            <div class="field" id="f-mo-i-naiss"><label>Date de naissance<span class="hint">Tapez uniquement les chiffres, ex. 05031938</span><input type="text" id="mo-i-naiss" inputmode="numeric" maxlength="10" placeholder="JJ/MM/AAAA"></label><p class="err"></p></div>
             <div class="field"><label>Facturation<span class="hint">Qui paie (famille, CPAS, la personne elle-même…), nom, adresse, téléphone ou e-mail, factures par courrier ou par e-mail</span><textarea id="mo-i-fact" spellcheck="true" maxlength="400"></textarea></label></div>
             <div class="field"><label>Mutuelle<span class="hint">Numéro de la vignette (6 chiffres) ou attestation de la mutuelle envoyée</span><input type="text" id="mo-i-mut" maxlength="100"></label></div>
             <div class="field"><label>Autre information<textarea id="mo-i-autre" spellcheck="true" maxlength="300"></textarea></label></div>
@@ -578,6 +578,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
       <h2><span class="num">✖</span>Annuler une demande déjà envoyée</h2>
       <p class="hint" style="margin-top:-6px">Ces informations permettent à la Croix-Rouge de retrouver la demande à annuler.</p>
 
+      <div class="habituel" id="an-recents" hidden><b>Mes demandes récentes</b> <span class="hint">Cliquez sur celle à annuler : tout se remplit.</span><div class="chips" id="an-recents-btns"></div></div>
       <h3 style="margin:10px 0 4px">Le bénéficiaire</h3>
       <div class="grid">
         <div class="field" id="f-an-nom"><label>NOM <span class="req">*</span><input type="text" id="an-nom" maxlength="50" style="text-transform:uppercase"></label><p class="err"></p></div>
@@ -1066,7 +1067,7 @@ $('#date').addEventListener('input', updBandeauUrgent);
 $('#date').addEventListener('change', updBandeauUrgent);
 
 /* --- Date de naissance : ajout automatique des / --- */
-['#naiss','#an-naiss','#mo-naiss','#mo-i-naiss'].forEach(sel => {
+['#naiss','#an-naiss','#mo-naiss'].forEach(sel => {
   const naiss = $(sel);
   naiss.addEventListener('input', () => {
     const d = naiss.value.replace(/\D/g,'').slice(0,8);
@@ -1398,7 +1399,7 @@ function addRdv(){
      <div class="field f-motif"><label><span class="motif-lbl">4. Motif</span> <span class="req">*</span><input type="text" class="motif" spellcheck="true" maxlength="80" placeholder="Cliquez ici pour voir la liste"></label><p class="err"></p></div>
      <div class="field f-extra" hidden><label><span class="extra-lbl"></span> <span class="req extra-req">*</span><input type="text" class="extra" spellcheck="true" maxlength="80"></label><p class="err"></p></div>
      <div class="field f-hret" hidden><label>Heure de retour prévue <span class="hint">(si connue)</span><input type="time" class="hret"></label></div>`;
-  div.querySelector('.rm').addEventListener('click', () => { div.remove(); refreshRdv(); });
+  div.querySelector('.rm').addEventListener('click', () => { if (Array.from(div.querySelectorAll('input[type=text],input[type=time]')).some(i => i.value) && !confirm('Supprimer ce rendez-vous et tout ce qui y est rempli ?')) return; div.remove(); refreshRdv(); });
   addClear(div.querySelector('.heure'));
   addClear(div.querySelector('.extra'));
   addClear(div.querySelector('.hret'));
@@ -1802,12 +1803,11 @@ function updCond(){
   $('#c-bimchange').checked = false;
   const bimOk = premier==='Oui' || $('#c-bimchange').checked;
   $('#f-bim').hidden = !bimOk;
-  if (!bimOk){ $('#vignette').value = ''; majBim(); }
+  majBim();
   /* bloc facturation : seulement pour un nouveau résident */
   $('#f-fact').hidden = premier!=='Oui';
   const chaise = $('#m-chaise').checked;
   $('#f-chaise').hidden = !chaise;
-  if (!chaise) ['#c-poids','#c-elec','#c-large','#c-haute'].forEach(x => { $(x).checked = false; });
   /* hauteur demandée seulement si « haute » est coché (pour « large », pas de mesure) */
   [['#c-haute','#f-haute-cm','#haute-cm']].forEach(([c,f,i]) => {
     const ok = $(c).checked;
@@ -1841,7 +1841,7 @@ function validate(){
 
   if (!val('nom')) err($('#f-nom'), 'Indiquez le NOM du bénéficiaire.');
   if (!val('prenom')) err($('#f-prenom'), 'Indiquez le prénom du bénéficiaire.');
-  if (!val('naiss')){ if (!manqueOn()) err($('#f-naiss'), 'Indiquez la date de naissance.'); }
+  if (!val('naiss')) err($('#f-naiss'), "Indiquez la date de naissance (elle figure sur la carte d'identité du résident).");
   else if (!validBirth(val('naiss'))) err($('#f-naiss'), 'Date incorrecte. Format attendu : JJ/MM/AAAA, par exemple 05/03/1938.');
   if (!radio('premier')) err($('#f-premier'), 'Répondez oui ou non.');
   if (!$('#f-bim').hidden && vign.value && !vignOk()) err($('#f-bim'), 'Recopiez les 6 chiffres de la vignette (ex. 110/110), ou laissez le champ vide.');
@@ -2000,6 +2000,7 @@ const etatBim = () => {
 };
 function majBim(){
   const box = $('#bim-res'), e = etatBim();
+  $('#bim-att').hidden = e==='non';   /* résident non BIM : pas d'attestation à fournir */
   if (!e){ box.hidden = true; return; }
   box.hidden = false;
   box.className = e==='non' ? 'non' : 'oui';
@@ -2014,10 +2015,10 @@ vign.addEventListener('input', () => {
 });
 addClear(vign);
 const texteBim = () => {
-  const att = ' - attestation de la mutuelle à fournir';
+  const att = ' - ATTESTATION de la mutuelle à envoyer au plus vite (sans elle, pas de réduction BIM)';
   const e = etatBim();
   return e==='bim' ? 'BIM probable (vignette '+vign.value+')'+att
-    : e==='non' ? "Pas BIM d'après la vignette "+vign.value+att
+    : e==='non' ? "Pas BIM d'après la vignette "+vign.value
     : e==='verif' ? 'Statut BIM à vérifier - vignette '+vign.value+att
     : 'Statut BIM à confirmer'+att;
 };
@@ -2248,7 +2249,7 @@ function validateModif(){
   $$('#form-modif .field.has-error').forEach(f => { f.classList.remove('has-error'); f.querySelector('.err').textContent=''; });
   if (!val('mo-nom')) err($('#f-mo-nom'), 'Indiquez le NOM du bénéficiaire.');
   if (!val('mo-prenom')) err($('#f-mo-prenom'), 'Indiquez le prénom du bénéficiaire.');
-  if (!val('mo-naiss')){ if (!$('#mq-infos').checked) err($('#f-mo-naiss'), 'Indiquez la date de naissance (ou cochez « Informations du résident à compléter » plus bas si elle manque encore).'); }
+  if (!val('mo-naiss')) err($('#f-mo-naiss'), "Indiquez la date de naissance (elle figure sur la carte d'identité du résident).");
   else if (!validBirth(val('mo-naiss'))) err($('#f-mo-naiss'), 'Date incorrecte. Format attendu : JJ/MM/AAAA, par exemple 05/03/1938.');
   const d = $('#mo-date').value;
   if (!d) err($('#f-mo-date'), 'Indiquez la date du transport.');
@@ -2278,8 +2279,7 @@ function validateModif(){
   if (coche('#mq-besoins') && !val('mo-besoins')) err($('#f-mo-besoins'), 'Précisez ce qui change.');
   if (coche('#mq-accomp') && !val('mo-accomp')) err($('#f-mo-accomp'), 'Précisez les accompagnants.');
   if (coche('#mq-infos')){
-    if (!['mo-i-naiss','mo-i-fact','mo-i-mut','mo-i-autre'].some(id => val(id))) err($('#f-mo-infos'), 'Remplissez au moins une information.');
-    if (val('mo-i-naiss') && !validBirth(val('mo-i-naiss'))) err($('#f-mo-i-naiss'), 'Date incorrecte. Format attendu : JJ/MM/AAAA, par exemple 05/03/1938.');
+    if (!['mo-i-fact','mo-i-mut','mo-i-autre'].some(id => val(id))) err($('#f-mo-infos'), 'Remplissez au moins une information.');
   }
   if (coche('#mq-autre') && !val('mo-autre')) err($('#f-mo-autre'), 'Précisez le changement.');
   if (!val('mo-dem-nom')) err($('#f-mo-dem-nom'), 'Indiquez votre prénom.');
@@ -2313,7 +2313,6 @@ function buildModif(){
   if (val('mo-accomp')) L.push('Accompagnants : '+val('mo-accomp'));
   if ($('#mq-infos').checked){
     L.push("Informations du résident à compléter :");
-    if (val('mo-i-naiss')) L.push('   Date de naissance : '+val('mo-i-naiss'));
     if (val('mo-i-fact')) L.push('   Facturation : '+val('mo-i-fact'));
     if (val('mo-i-mut')) L.push('   Mutuelle : '+val('mo-i-mut'));
     if (val('mo-i-autre')) L.push('   Autre : '+val('mo-i-autre'));
@@ -2448,7 +2447,9 @@ $('#btn-mail').addEventListener('click', () => {
   const long = url.length > CONFIG.mailMax;
   if (long) url = base + encodeURIComponent('>>> Cliquez ici puis appuyez sur Ctrl + V pour coller la demande <<<\r\n\r\n');
   if (rappelCourant) sauverAC(rappelCourant);
-  if (mode==='new') sauverResident();
+  if (mode==='new'){ sauverResident(); sauverDemande(); majDemandes(); }
+  if (mode==='annul') retirerDemande(val('an-nom'), val('an-prenom'), $('#an-date').value);
+  if (mode==='modif' && $('#mq-date').checked && $('#mo-ndate').value){ const o = lire(CLE_DEMANDES, []).find(x => norm(x.nom+'|'+x.prenom)===norm(val('mo-nom').toUpperCase()+'|'+val('mo-prenom')) && x.date===$('#mo-date').value); if (o){ o.date = $('#mo-ndate').value; ecrire(CLE_DEMANDES, lire(CLE_DEMANDES, [])); retirerDemande(o.nom, o.prenom, $('#mo-date').value); ecrire(CLE_DEMANDES, [o].concat(lire(CLE_DEMANDES, []))); majDemandes(); } }
   sent = true; leaving = true;
   setTimeout(() => { leaving = false; }, 2000);
   window.location.href = url;
@@ -2504,7 +2505,6 @@ function facIncomplet(){
 }
 function listeManque(){
   const l = [];
-  if (!val('naiss')) l.push('date de naissance');
   if (facIncomplet()) l.push('facturation (qui paie, adresse)');
   if (val('manque-autre')) l.push(val('manque-autre'));
   return l;
@@ -2512,7 +2512,6 @@ function listeManque(){
 function majManque(){
   $('#f-manque').hidden = !manqueOn();
   $('#form').classList.toggle('manque-on', manqueOn());
-  if (!manqueOn()) $('#manque-autre').value = '';
 }
 $('#c-manque').addEventListener('change', majManque);
 /* échéance : 3 jours ouvrables */
@@ -2560,7 +2559,7 @@ function majACompleter(){
     d.className = 'ac-item'+(retard ? ' retard' : '');
     d.innerHTML = '<span><b>'+esc(r.nom+' '+r.prenom)+'</b> – manque : '+esc(r.manque.join(', '))+'<br><span class="hint">'+(retard ? '⚠ En retard : à transmettre avant le ' : 'À transmettre avant le ')+esc(fmtShort(r.echeance))+'</span></span>'
       +'<span><button type="button" class="link ac-comp">Compléter</button> · <button type="button" class="link ac-fait">C\'est fait</button></span>';
-    d.querySelector('.ac-fait').addEventListener('click', () => { ecrireAC(lireAC().filter(x => !(x.nom===r.nom && x.prenom===r.prenom && x.transport===r.transport))); majACompleter(); });
+    d.querySelector('.ac-fait').addEventListener('click', () => { if (!confirm('Marquer comme fait ?\n\nLe rappel pour '+r.nom+' '+r.prenom+' disparaîtra de la liste.')) return; ecrireAC(lireAC().filter(x => !(x.nom===r.nom && x.prenom===r.prenom && x.transport===r.transport))); majACompleter(); });
     d.querySelector('.ac-comp').addEventListener('click', () => {
       setMode('modif');
       $('#mo-nom').value = r.nom; $('#mo-prenom').value = r.prenom;
@@ -2644,11 +2643,46 @@ function appliquerResident(r){
 }
 $('#recents-oublier').addEventListener('click', () => { if (!confirm('Effacer la liste des résidents mémorisés sur cet ordinateur ?')) return; ecrire(CLE_RES, []); majRecents(); });
 
+/* ====== Mes demandes récentes (modifier / annuler sans tout retaper) ====== */
+const CLE_DEMANDES = 'demandesRecentes-' + HOME.court;
+function lireDemandes(){
+  const l = lire(CLE_DEMANDES, []).filter(x => x.date && x.date >= TODAY);
+  return l.sort((a,b) => a.date.localeCompare(b.date));
+}
+function sauverDemande(){
+  if (!val('nom') || !val('prenom') || !$('#date').value) return;
+  const h = typeDest()==='autre' ? $('#heure-autre').value : (Array.from(rdvBox.querySelectorAll('.heure')).map(x => x.value).filter(Boolean).sort()[0] || '');
+  const r = { nom: val('nom').toUpperCase(), prenom: val('prenom'), naiss: val('naiss'), date: $('#date').value, heure: h, dest: destName(), t: Date.now() };
+  const cle = x => norm(x.nom+'|'+x.prenom)+'|'+x.date+'|'+x.dest;
+  ecrire(CLE_DEMANDES, [r].concat(lire(CLE_DEMANDES, []).filter(x => cle(x)!==cle(r))).slice(0, 30));
+}
+const retirerDemande = (nom, prenom, date) => ecrire(CLE_DEMANDES, lire(CLE_DEMANDES, []).filter(x => !(norm(x.nom+'|'+x.prenom)===norm(nom+'|'+prenom) && x.date===date)));
+function majDemandes(){
+  [['mo','#mo-recents'],['an','#an-recents']].forEach(([p, sel]) => {
+    const l = lireDemandes(), box = $(sel+'-btns'); box.innerHTML = '';
+    $(sel).hidden = !l.length;
+    l.forEach(r => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip';
+      b.textContent = r.nom+' '+r.prenom+' – '+fmtShort(r.date)+(r.heure ? ' '+r.heure.replace(':','h') : '')+(r.dest ? ' – '+r.dest : '');
+      b.addEventListener('click', () => {
+        $('#'+p+'-nom').value = r.nom; $('#'+p+'-prenom').value = r.prenom; $('#'+p+'-naiss').value = r.naiss || '';
+        $('#'+p+'-date').value = r.date;
+        if (r.dest) $('#'+p+'-dest').value = r.dest;
+        if (p==='an' && r.heure) $('#an-heure').value = r.heure;
+        ['nom','prenom','naiss','date','dest'].forEach(k => fireChange($('#'+p+'-'+k)));
+        toast('Demande reprise : vérifiez, puis '+(p==='an' ? 'indiquez la raison.' : 'cochez ce qui change.'));
+        $(p==='an' ? '#f-an-raison' : '#f-mo-quoi').scrollIntoView({ behavior:'smooth', block:'center' });
+      });
+      box.appendChild(b);
+    });
+  });
+}
+
 /* Remise à zéro au chargement (certains navigateurs gardent les anciennes valeurs) */
 $('#form').reset(); $('#form-annul').reset(); $('#form-modif').reset();
 $$('#form-modif .mq').forEach(cb => { $('#'+cb.dataset.b).hidden = !cb.checked; });
 setMode('new');
-addRdv(); updDest(); updCond(); majManque(); majACompleter(); initDemandeur(); majRecents(); majHab();
+addRdv(); updDest(); updCond(); majManque(); majACompleter(); initDemandeur(); majRecents(); majHab(); majDemandes();
 })();
 </script>
 </body>
