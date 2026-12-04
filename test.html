@@ -21,6 +21,24 @@ main{max-width:860px;margin:0 auto;padding:16px}
 form.manque-on #f-naiss .req, form.manque-on #f-fact .req{display:none}
 .habituel{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f4f6f8;border:1px solid #d9dde3;border-radius:10px;padding:10px 12px;margin:10px 0}
 .habituel .hab-lbl{font-weight:bold}.habituel .hab-fort{color:var(--red-dark);font-weight:bold}
+.pg-bar{display:flex;gap:8px;margin:0 0 14px}
+.pg{flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #cfd4da;border-radius:12px;padding:8px 10px;font:inherit;color:var(--muted);cursor:default;text-align:left}
+.pg .pn{flex:none;width:28px;height:28px;border-radius:50%;background:#cfd4da;color:#fff;font-weight:bold;display:flex;align-items:center;justify-content:center}
+.pg.fait{border-color:var(--ok);color:var(--ink);cursor:pointer}.pg.fait .pn{background:var(--ok)}
+.pg.on{border-color:var(--red);color:var(--ink);font-weight:bold}.pg.on .pn{background:var(--red)}
+.pg .pt{font-size:.92em;line-height:1.15}
+@media(max-width:480px){.pg{flex-direction:column;text-align:center;gap:4px;padding:8px 4px}.pg .pt{font-size:.8em}}
+#nav-card{position:sticky;bottom:8px;z-index:5;box-shadow:0 -2px 12px rgba(0,0,0,.18)}
+#nav-card .btn-row{margin-top:0}
+#nav-card #err-sum{margin:0 0 10px}
+.f-type{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.f-type .coche{flex-direction:column;justify-content:center;text-align:center;gap:4px;border:2px solid #cfd4da;border-radius:12px;padding:12px 8px;background:#fff;min-height:84px}
+.f-type .coche:has(input:checked){border-color:var(--ok);background:var(--ok-bg)}
+.f-type .coche input{position:absolute;opacity:0;pointer-events:none}
+.f-type .coche small{color:var(--muted);font-size:.8em}
+.f-type .coche span{display:flex;flex-direction:column;align-items:center;gap:2px}.f-type .coche small{display:block}
+#nav-card .btn-row{display:flex;gap:8px}#nav-card .btn{flex:1;width:auto}#nav-card #btn-prec{flex:0 0 38%}
+.f-type .type-lbl{grid-column:1/-1;font-weight:bold}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
 .chip{border:2px solid var(--ok);background:var(--ok-bg);border-radius:20px;padding:8px 14px;font:inherit;font-weight:bold;cursor:pointer}
 .chip:hover{filter:brightness(.96)}
@@ -253,6 +271,12 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
   <!-- ================= FORMULAIRE ================= -->
   <form id="form" autocomplete="off" novalidate>
 
+    <nav class="pg-bar no-print" id="pg-bar" aria-label="Étapes">
+      <button type="button" class="pg on" data-go="1"><span class="pn">1</span><span class="pt">Le résident</span></button>
+      <button type="button" class="pg" data-go="2"><span class="pn">2</span><span class="pt">Le transport</span></button>
+      <button type="button" class="pg" data-go="3"><span class="pn">3</span><span class="pt">Dernier détail</span></button>
+    </nav>
+    <div class="ecran" data-e="1">
     <section class="card">
       <h2><span class="num">1</span>Qui fait la demande ?</h2>
       <div class="habituel" id="dem-resume" hidden><span id="dem-resume-txt"></span><button type="button" class="link" id="dem-changer">Changer</button></div>
@@ -377,6 +401,8 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
       </div>
     </section>
 
+    </div>
+    <div class="ecran" data-e="2" hidden>
     <section class="card">
       <h2><span class="num">3</span>Date et trajet</h2>
       <div class="field" id="f-date"><label>Date du transport <span class="req">*</span><span class="hint">Du lundi au vendredi uniquement. Au plus tôt le <b id="date-min"></b> (délai de <span data-cfg="delai"></span>).</span><span class="hint" id="date-sam" hidden>Samedi accepté pour la dialyse et l'oncologie.</span><input type="date" id="date"></label><p class="err"></p></div>
@@ -451,15 +477,23 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
       </div>
     </section>
 
+    </div>
+    <div class="ecran" data-e="3" hidden>
     <section class="card">
       <h2><span class="num" id="num-info">5</span>Informations complémentaires <span class="hint" style="font-size:.7em">(facultatif)</span></h2>
       <div class="field" id="f-materiel"><label>Matériel à prévoir<span class="hint">ex. chaise roulante de la maison de repos, coussin, sac de change…</span><textarea id="materiel" spellcheck="true" maxlength="300"></textarea></label><p class="err"></p></div>
       <div class="field" id="f-remarques"><label>Remarques<span class="hint">ex. nom du praticien, soins prévus, documents à emporter (convocation, carte d'identité), malentendant…</span><textarea id="remarques" spellcheck="true" maxlength="500"></textarea></label><p class="err"></p></div>
     </section>
 
-    <section class="card">
-      <button type="submit" class="btn btn-main">Vérifier ma demande</button>
+    </div>
+
+    <section class="card" id="nav-card">
       <div id="err-sum" hidden></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-sec" id="btn-prec" hidden>← Précédent</button>
+        <button type="button" class="btn btn-main" id="btn-suiv">Suivant →</button>
+        <button type="submit" class="btn btn-main" id="btn-verif" hidden>✔ Vérifier ma demande</button>
+      </div>
     </section>
   </form>
 
@@ -1347,12 +1381,13 @@ function addRdv(){
     `<div class="rdv-head"><h3></h3><button type="button" class="link rm">✕ Retirer ce rendez-vous</button></div>
      <div class="field f-heure"><label><span class="heure-lbl">1. Heure du rendez-vous</span> <span class="req heure-req">*</span><input type="time" class="heure"></label><p class="err"></p></div>
      <div class="field f-type" hidden>
-       <label class="coche"><input type="checkbox" class="c-img"><span><b>Examen d'imagerie</b> (radio, scanner, IRM, échographie)</span></label>
-       <label class="coche"><input type="checkbox" class="c-inf"><span><b>Soins infirmiers</b> (injection, prise de sang, plaies…)</span></label>
-       <label class="coche"><input type="checkbox" class="c-urg"><span><b>Urgences</b></span></label>
-       <label class="coche"><input type="checkbox" class="c-onco"><span><b>Oncologie – hématologie</b></span></label>
-       <label class="coche"><input type="checkbox" class="c-dia"><span><b>Dialyse</b></span></label>
-       <label class="coche"><input type="checkbox" class="c-reva"><span><b>Revalidation</b></span></label>
+       <span class="type-lbl">Type de rendez-vous <span class="hint" style="display:inline">(rien de choisi = consultation ou autre)</span></span>
+       <label class="coche"><input type="checkbox" class="c-img"><span>🩻 <b>Imagerie</b><small>radio, scanner, IRM, écho…</small></span></label>
+       <label class="coche"><input type="checkbox" class="c-inf"><span>💉 <b>Soins infirmiers</b><small>injection, prise de sang, plaies</small></span></label>
+       <label class="coche"><input type="checkbox" class="c-urg"><span>🚑 <b>Urgences</b></span></label>
+       <label class="coche"><input type="checkbox" class="c-onco"><span>🎗️ <b>Oncologie</b><small>hématologie, chimio, rayons</small></span></label>
+       <label class="coche"><input type="checkbox" class="c-dia"><span>🩸 <b>Dialyse</b></span></label>
+       <label class="coche"><input type="checkbox" class="c-reva"><span>🏃 <b>Revalidation</b></span></label>
      </div>
      <div class="field f-onco" hidden><span class="lbl">Type de rendez-vous <span class="req">*</span></span><div class="choices">${ONCO.map(x => `<label class="choice"><input type="radio" name="onco-${rdvN}" value="${x}"><span>${x}</span></label>`).join('')}<label class="choice"><input type="radio" name="onco-${rdvN}" value="__autre"><span>Autre…</span></label></div><div class="onco-autre-wrap" hidden style="margin-top:8px"><input type="text" class="onco-autre" maxlength="60" placeholder="Nom du rendez-vous"></div><p class="err"></p></div>
      <div class="bandeau urg-note" hidden>🚑 <b>Transport aux urgences :</b> téléphonez au <b>${CONFIG.tel}</b> (${CONFIG.horaires}). En cas d'urgence vitale, appelez le <b>112</b>. Ce formulaire sert seulement pour un passage aux urgences prévu à l'avance.</div>
@@ -2361,7 +2396,8 @@ function showRecap(){
 }
 $('#form').addEventListener('submit', e => {
   e.preventDefault();
-  if (!validate()) return showErrors($('#err-sum'));
+  if (ecranCourant < 3) return suivant();
+  if (!validate()){ if (ecranDe(errors[0])!==ecranCourant) allerEcran(ecranDe(errors[0]), false); return showErrors($('#err-sum')); }
   $('#err-sum').hidden = true;
   current = build(); showRecap();
   { const l = curLieu();
@@ -2438,6 +2474,28 @@ window.addEventListener('beforeunload', e => {
   if (dirty && !sent && !leaving){ e.preventDefault(); e.returnValue = ''; }
 });
 
+
+/* ====== Assistant en 3 écrans (nouvelle demande) ====== */
+let ecranCourant = 1, ecranMax = 1;
+const ecranDe = el => { const e = el.closest('.ecran'); return e ? +e.dataset.e : 0; };
+function allerEcran(n, defiler = true){
+  ecranCourant = n; ecranMax = Math.max(ecranMax, n);
+  $$('#form .ecran').forEach(e => { e.hidden = +e.dataset.e !== n; });
+  $$('#pg-bar .pg').forEach(b => { const i = +b.dataset.go; b.classList.toggle('on', i===n); b.classList.toggle('fait', i<n || (i<=ecranMax && i!==n)); });
+  $('#btn-prec').hidden = n===1; $('#btn-suiv').hidden = n===3; $('#btn-verif').hidden = n!==3;
+  $('#err-sum').hidden = true;
+  if (defiler) $('#pg-bar').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+function suivant(){
+  validate();
+  const ici = errors.filter(e => ecranDe(e)===ecranCourant);
+  errors.filter(e => ecranDe(e)!==ecranCourant).forEach(f => { f.classList.remove('has-error'); const x = f.querySelector('.err'); if (x) x.textContent = ''; });
+  if (ici.length){ errors = ici; return showErrors($('#err-sum')); }
+  allerEcran(ecranCourant+1);
+}
+$('#btn-suiv').addEventListener('click', suivant);
+$('#btn-prec').addEventListener('click', () => allerEcran(ecranCourant-1));
+$$('#pg-bar .pg').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.go; if (i<=ecranMax && i!==ecranCourant) allerEcran(i); }));
 
 /* ====== Résident arrivé récemment : informations manquantes + rappel ====== */
 const manqueOn = () => $('#c-manque').checked;
@@ -2583,8 +2641,8 @@ function appliquerResident(r){
   $$('input[name="seul"]').forEach(x => { x.checked = !!r.mob.seul && x.value===r.mob.seul; });
   ['nom','prenom','naiss','accomp'].concat(MOB_IDS.filter(i => $('#'+i).checked)).forEach(i => fireChange($('#'+i)));
   fireChange($('input[name="premier"][value="Non"]'));
-  toast('Résident rempli : vérifiez, puis choisissez la date.');
-  $('#f-date').scrollIntoView({ behavior:'smooth', block:'center' });
+  toast('Résident rempli : vérifiez, puis cliquez sur « Suivant ».');
+  $('#nav-card').scrollIntoView({ behavior:'smooth', block:'end' });
 }
 $('#recents-oublier').addEventListener('click', () => { if (!confirm('Effacer la liste des résidents mémorisés sur cet ordinateur ?')) return; ecrire(CLE_RES, []); majRecents(); });
 
