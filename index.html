@@ -19,6 +19,14 @@ main{max-width:860px;margin:0 auto;padding:16px}
 .bandeau{background:var(--warn-bg);border:2px solid #f0c27a;border-radius:12px;padding:14px 16px;margin-bottom:18px;transition:background .3s,border-color .3s}
 .bandeau b{color:var(--red-dark)}
 form.manque-on #f-naiss .req, form.manque-on #f-fact .req{display:none}
+.habituel{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f4f6f8;border:1px solid #d9dde3;border-radius:10px;padding:10px 12px;margin:10px 0}
+.habituel .hab-lbl{font-weight:bold}.habituel .hab-fort{color:var(--red-dark);font-weight:bold}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.chip{border:2px solid var(--ok);background:var(--ok-bg);border-radius:20px;padding:8px 14px;font:inherit;font-weight:bold;cursor:pointer}
+.chip:hover{filter:brightness(.96)}
+.gestes-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.geste{display:flex;gap:10px;align-items:flex-start;background:#f4faf6;border:2px solid var(--ok);border-radius:12px;padding:12px}
+.g-n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ok);color:#fff;font-weight:bold;font-size:1.2em;display:flex;align-items:center;justify-content:center}
 .ac-item{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #e4e4ea}
 .ac-item.retard{color:var(--red-dark)}
 .bandeau.urgent{background:#fde8ec;border-color:var(--red);animation:pulse-brd .6s ease-out}
@@ -138,9 +146,17 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
 <main>
 
   <!-- ================= MODE D'EMPLOI ================= -->
+  <section class="card" id="gestes">
+    <div class="gestes-row">
+      <div class="geste"><span class="g-n">1</span><span><b>Remplissez</b> la demande, de haut en bas.</span></div>
+      <div class="geste"><span class="g-n">2</span><span>Cliquez sur <b>« Envoyer par mail »</b>.</span></div>
+      <div class="geste"><span class="g-n">3</span><span>Dans votre messagerie, cliquez sur <b>« Envoyer »</b>.<br><small>Rien n'est parti avant ce dernier clic.</small></span></div>
+    </div>
+  </section>
+
   <section class="card" id="aide-card">
     <details id="aide">
-      <summary>Mode d'emploi – à lire la première fois (2 minutes)</summary>
+      <summary>Aide détaillée (facultatif)</summary>
 
       <p><b>À quoi sert ce formulaire ?</b> À envoyer à la Croix-Rouge une demande de transport <b>complète du premier coup</b>. Toutes les informations nécessaires aux chauffeurs sont demandées : plus besoin de vous rappeler pour une information manquante.</p>
 
@@ -238,15 +254,23 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
 
     <section class="card">
       <h2><span class="num">1</span>Qui fait la demande ?</h2>
+      <div class="habituel" id="dem-resume" hidden><span id="dem-resume-txt"></span><button type="button" class="link" id="dem-changer">Changer</button></div>
+      <div id="dem-champs">
       <div class="grid">
         <div class="field" id="f-dem-nom"><label>Votre prénom <span class="req">*</span><input type="text" id="dem-nom" maxlength="60"></label><p class="err"></p></div>
         <div class="field" id="f-dem-fonction"><label>Votre fonction<span class="hint">ex. infirmière, secrétaire</span><input type="text" id="dem-fonction" spellcheck="true" maxlength="40"></label><p class="err"></p></div>
       </div>
       <div class="field" id="f-dem-tel"><label>Téléphone pour vous joindre <span class="req">*</span><span class="hint">Numéro de la maison de repos rempli d'office. Modifiez-le si la Croix-Rouge doit appeler un autre numéro.</span><input type="tel" id="dem-tel" maxlength="25" inputmode="tel" value=""></label><p class="err"></p></div>
+      </div>
     </section>
 
     <section class="card">
       <h2><span class="num">2</span>Le bénéficiaire et ses besoins</h2>
+      <div id="recents" hidden>
+        <span class="lbl" style="font-weight:bold">Résident déjà demandé ? Cliquez sur son nom :</span>
+        <div class="chips" id="recents-btns"></div>
+        <button type="button" class="link" id="recents-oublier" style="font-size:.9em">Oublier cette liste</button>
+      </div>
       <div class="grid">
         <div class="field" id="f-nom"><label>NOM <span class="req">*</span><input type="text" id="nom" maxlength="50" style="text-transform:uppercase"></label><p class="err"></p></div>
         <div class="field" id="f-prenom"><label>Prénom <span class="req">*</span><input type="text" id="prenom" maxlength="40"></label><p class="err"></p></div>
@@ -325,11 +349,13 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
       <div class="field" id="f-mob-autre" hidden><label>Précisez la mobilité <span class="req">*</span><input type="text" id="mob-autre" spellcheck="true" maxlength="80"></label><p class="err"></p></div>
       <div class="field" id="f-mob-rem"><label>Remarque sur la mobilité<span class="hint">Facultatif</span><textarea id="mob-rem" spellcheck="true" maxlength="300"></textarea></label><p class="err"></p></div>
 
+      <div class="habituel" id="hab1"><span class="hab-lbl">Comme d'habitude :</span><span id="hab1-txt"></span><button type="button" class="link" id="hab1-mod">Modifier</button></div>
+      <div id="hab1-champs" hidden>
       <div class="field" id="f-oxy">
         <span class="lbl">Oxygène portatif <span class="req">*</span></span>
         <div class="choices">
           <label class="choice"><input type="radio" name="oxy" value="OUI"><span>Oui</span></label>
-          <label class="choice"><input type="radio" name="oxy" value="NON"><span>Non</span></label>
+          <label class="choice"><input type="radio" name="oxy" value="NON" checked><span>Non</span></label>
         </div><p class="err"></p>
       </div>
 
@@ -347,16 +373,19 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
           <select id="accomp"><option value="0" selected>0 (aucun)</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label><p class="err"></p></div>
         <div class="field" id="f-accomp-qui" hidden><label>Qui ?<span class="hint">ex. sa fille, un membre du personnel</span><input type="text" id="accomp-qui" spellcheck="true" maxlength="80"></label><p class="err"></p></div>
       </div>
+      </div>
     </section>
 
     <section class="card">
       <h2><span class="num">3</span>Date et trajet</h2>
       <div class="field" id="f-date"><label>Date du transport <span class="req">*</span><span class="hint">Du lundi au vendredi uniquement. Au plus tôt le <b id="date-min"></b> (délai de <span data-cfg="delai"></span>).</span><span class="hint" id="date-sam" hidden>Samedi accepté pour la dialyse et l'oncologie.</span><input type="date" id="date"></label><p class="err"></p></div>
 
+      <div class="habituel" id="hab2"><span class="hab-lbl">Comme d'habitude :</span><span id="hab2-txt"></span><button type="button" class="link" id="hab2-mod">Modifier</button></div>
+      <div id="hab2-champs" hidden>
       <div class="field" id="f-trajet">
         <span class="lbl">Type de trajet <span class="req">*</span></span>
         <div class="choices">
-          <label class="choice"><input type="radio" name="trajet" value="Aller-retour"><span>Aller-retour</span></label>
+          <label class="choice"><input type="radio" name="trajet" value="Aller-retour" checked><span>Aller-retour</span></label>
           <label class="choice"><input type="radio" name="trajet" value="Aller simple"><span>Aller simple</span></label>
         </div><p class="err"></p>
       </div>
@@ -369,6 +398,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
         </div><p class="err"></p>
       </div>
       <div class="field" id="f-depart-adr" hidden><label>Adresse de prise en charge <span class="req">*</span><span class="hint">Nom du lieu et adresse complète</span><input type="text" id="depart-adr" maxlength="150"></label><p class="err"></p></div>
+      </div>
 
       <div class="field" id="f-desttype">
         <span class="lbl">Destination <span class="req">*</span></span>
@@ -949,7 +979,7 @@ $('#home-pied').textContent = 'Formulaire : ' + HOME.nom;
 if (!HOME.cc) $$('.cc-only').forEach(el => { el.hidden = true; });
 
 /* --- Mode d'emploi ouvert à la première visite --- */
-try { if (!localStorage.getItem('aideVue')) { $('#aide').open = true; localStorage.setItem('aideVue','1'); } }
+try { if (!localStorage.getItem('aideVue')) { localStorage.setItem('aideVue','1'); } }
 catch(e) { $('#aide').open = true; }
 
 $('#btn-print').addEventListener('click', () => {
@@ -1788,6 +1818,7 @@ function validate(){
   else if (ferie(date) && recKind()!=='dia') err($('#f-date'), `Jour férié (${ferie(date)}) : pas de transport programmé ce jour-là. Choisissez un autre jour, ou téléphonez au ${CONFIG.tel} (${CONFIG.horaires}).`);
   else if (date < MIN) err($('#f-date'), `Délai trop court : au plus tôt le ${fmtLong(MIN)}. Pour une demande à moins de 5 jours ouvrables, téléphonez au ${CONFIG.tel} (${CONFIG.horaires}).`);
   if (!radio('trajet')) err($('#f-trajet'), 'Choisissez : aller-retour ou aller simple.');
+  if (radio('depart')==='autre' && !val('depart-adr')) err($('#f-depart-adr'), "Indiquez l'adresse de prise en charge.");
   if (recKind() && $('#c-rec').checked){
     const j = recJours(), fin = $('#rec-fin').value, kind = recKind();
     if (!j.length) err($('#f-rec-jours'), 'Cochez au moins un jour.');
@@ -2288,6 +2319,8 @@ function showErrors(sum){
   const n = errors.length;
   sum.textContent = `Il manque ${n} information${n>1?'s':''}. Les cases à compléter sont encadrées en rouge.`;
   sum.hidden = false;
+  ['#dem-champs','#hab1-champs','#hab2-champs'].forEach(id => { if (errors.some(e => $(id).contains(e))) $(id).hidden = false; });
+  majHab();
   errors[0].scrollIntoView({behavior:'smooth', block:'center'});
   const inp = errors[0].querySelector('input,select,textarea');
   const avant = document.activeElement;
@@ -2319,6 +2352,7 @@ function showRecap(){
   $('#aide-card').hidden = true; $('#bandeau-delai').hidden = true; $('.modes').hidden = true;
   $('#apres-envoi').hidden = true;
   $('#a-completer').hidden = true;
+  sauverDemandeur();
   prepRappel();
   $('#recap').hidden = false;
   window.scrollTo(0,0);
@@ -2378,6 +2412,7 @@ $('#btn-mail').addEventListener('click', () => {
   const long = url.length > CONFIG.mailMax;
   if (long) url = base + encodeURIComponent('>>> Cliquez ici puis appuyez sur Ctrl + V pour coller la demande <<<\r\n\r\n');
   if (rappelCourant) sauverAC(rappelCourant);
+  if (mode==='new') sauverResident();
   sent = true; leaving = true;
   setTimeout(() => { leaving = false; }, 2000);
   window.location.href = url;
@@ -2479,11 +2514,83 @@ function majACompleter(){
   });
 }
 
+/* ====== Mémoire de cet ordinateur : demandeur, résidents récents, réglages habituels ====== */
+const CLE_DEM = 'demandeur-' + HOME.court, CLE_RES = 'residentsRecents-' + HOME.court;
+const lire = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v==null ? def : v; } catch(e){ return def; } };
+const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+function sauverDemandeur(){
+  const p = mode==='modif' ? 'mo-dem' : mode==='annul' ? 'an-dem' : 'dem';
+  const o = { prenom: val(p+'-nom'), tel: val(p+'-tel'), fonction: mode==='new' ? val('dem-fonction') : (lire(CLE_DEM, {}).fonction || '') };
+  if (o.prenom) ecrire(CLE_DEM, o);
+}
+function initDemandeur(){
+  const o = lire(CLE_DEM, null);
+  if (!o || !o.prenom) return;
+  ['dem','mo-dem','an-dem'].forEach(p => { $('#'+p+'-nom').value = o.prenom; if (o.tel) $('#'+p+'-tel').value = o.tel; });
+  if (o.fonction) $('#dem-fonction').value = o.fonction;
+  $('#dem-resume-txt').innerHTML = 'Demande faite par <b>'+esc(o.prenom)+'</b>'+(o.fonction ? ' ('+esc(o.fonction)+')' : '')+' – '+esc(val('dem-tel'));
+  $('#dem-resume').hidden = false; $('#dem-champs').hidden = true;
+}
+$('#dem-changer').addEventListener('click', () => { $('#dem-resume').hidden = true; $('#dem-champs').hidden = false; $('#dem-nom').focus(); });
+
+/* réglages habituels : repliés, mais toujours résumés */
+function majHab(){
+  const ox = radio('oxy'), seul = radio('seul'), acc = $('#accomp').value;
+  const t1 = [];
+  t1.push(ox==='OUI' ? '<span class="hab-fort">⚠ OXYGÈNE portatif</span>' : ox==='NON' ? 'Sans oxygène' : '<span class="hab-fort">Oxygène : à préciser</span>');
+  if (seul) t1.push(seul==='Oui' ? 'Peut rester seul(e)' : 'Ne peut pas rester seul(e)');
+  t1.push(acc==='0' ? 'Sans accompagnant' : acc+' accompagnant'+(acc==='1' ? '' : 's'));
+  $('#hab1-txt').innerHTML = t1.join(' · ');
+  const tr = radio('trajet'), dep = radio('depart');
+  $('#hab2-txt').innerHTML = [tr || '<span class="hab-fort">Type de trajet à choisir</span>', dep==='autre' ? 'Départ : '+esc(val('depart-adr') || 'ailleurs') : 'Départ : maison de repos'].join(' · ');
+  ['1','2'].forEach(n => { $('#hab'+n).hidden = !$('#hab'+n+'-champs').hidden; });
+}
+['1','2'].forEach(n => $('#hab'+n+'-mod').addEventListener('click', () => { $('#hab'+n+'-champs').hidden = false; majHab(); }));
+document.addEventListener('change', majHab);
+document.addEventListener('input', majHab);
+
+/* résidents récents */
+const MOB_IDS = ['m-valide','m-devant','m-chaise','m-deamb','m-beq','m-autre','c-elec','c-large','c-haute','c-poids'];
+const snapMob = () => ({ c: MOB_IDS.filter(i => $('#'+i).checked), v: { 'haute-cm': $('#haute-cm').value, 'mob-autre': $('#mob-autre').value, 'mob-rem': $('#mob-rem').value, accomp: $('#accomp').value, 'accomp-qui': $('#accomp-qui').value }, oxy: radio('oxy'), seul: radio('seul') });
+function sauverResident(){
+  if (!val('nom') || !val('prenom')) return;
+  const r = { nom: val('nom').toUpperCase(), prenom: val('prenom'), naiss: val('naiss'), mob: snapMob(), t: Date.now() };
+  const cle = x => norm(x.nom+'|'+x.prenom);
+  ecrire(CLE_RES, [r].concat(lire(CLE_RES, []).filter(x => cle(x)!==cle(r))).slice(0, 8));
+}
+function lireResidents(){
+  const limite = Date.now() - 180*24*3600*1000, l = lire(CLE_RES, []).filter(x => x.t > limite);
+  if (l.length !== lire(CLE_RES, []).length) ecrire(CLE_RES, l);
+  return l;
+}
+function majRecents(){
+  const l = lireResidents(), box = $('#recents-btns'); box.innerHTML = '';
+  $('#recents').hidden = !l.length;
+  l.forEach(r => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = r.nom+' '+r.prenom;
+    b.addEventListener('click', () => appliquerResident(r));
+    box.appendChild(b);
+  });
+}
+function appliquerResident(r){
+  $('#nom').value = r.nom; $('#prenom').value = r.prenom; $('#naiss').value = r.naiss || '';
+  $('input[name="premier"][value="Non"]').checked = true;
+  MOB_IDS.forEach(i => { $('#'+i).checked = r.mob.c.includes(i); });
+  Object.entries(r.mob.v).forEach(([k, v]) => { $('#'+k).value = v; });
+  if (r.mob.oxy) $('input[name="oxy"][value="'+r.mob.oxy+'"]').checked = true;
+  $$('input[name="seul"]').forEach(x => { x.checked = !!r.mob.seul && x.value===r.mob.seul; });
+  ['nom','prenom','naiss','accomp'].concat(MOB_IDS.filter(i => $('#'+i).checked)).forEach(i => fireChange($('#'+i)));
+  fireChange($('input[name="premier"][value="Non"]'));
+  toast('Résident rempli : vérifiez, puis choisissez la date.');
+  $('#f-date').scrollIntoView({ behavior:'smooth', block:'center' });
+}
+$('#recents-oublier').addEventListener('click', () => { if (!confirm('Effacer la liste des résidents mémorisés sur cet ordinateur ?')) return; ecrire(CLE_RES, []); majRecents(); });
+
 /* Remise à zéro au chargement (certains navigateurs gardent les anciennes valeurs) */
 $('#form').reset(); $('#form-annul').reset(); $('#form-modif').reset();
 $$('#form-modif .mq').forEach(cb => { $('#'+cb.dataset.b).hidden = !cb.checked; });
 setMode('new');
-addRdv(); updDest(); updCond(); majManque(); majACompleter();
+addRdv(); updDest(); updCond(); majManque(); majACompleter(); initDemandeur(); majRecents(); majHab();
 })();
 </script>
 </body>
