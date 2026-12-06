@@ -66,6 +66,20 @@ textarea{min-height:70px}
 #errs{background:var(--err-bg);border:2px solid var(--red);border-radius:10px;padding:8px 12px;margin:0 0 8px;font-size:.9em;max-height:30vh;overflow:auto}
 #errs a{color:var(--red-d);font-weight:bold}
 #recap pre{white-space:pre-wrap;font:16px/1.5 Arial,sans-serif;background:#f6f7f9;border:1px solid var(--line);border-radius:10px;padding:12px}
+.hint{font-size:.78em}
+.modes{display:flex;gap:6px;margin:0 0 12px}
+.modes button{flex:1;font:inherit;font-weight:bold;padding:11px 6px;border:2px solid #b9bcc4;border-radius:12px;background:#fff;cursor:pointer;font-size:.9em}
+.modes button.on{border-color:var(--red);background:var(--red);color:#fff}
+.rdv{border:2px solid #d5d5db;border-radius:12px;padding:12px;margin:12px 0;background:#fcfcfd}
+.rdv-head{display:flex;justify-content:space-between;align-items:center}
+.rdv-head h3{margin:0;font-size:1em;color:var(--red-d)}
+.ajout{background:var(--ok-bg);border:2px solid var(--ok);border-radius:12px;padding:12px;margin:12px 0}
+.recents{background:#f4f6f8;border:1px solid #d9dde3;border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.recents button{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:2px solid #b9bcc4;border-radius:10px;padding:9px 12px;margin:6px 0 0;cursor:pointer}
+.recents button small{display:block;color:var(--muted);font-size:.8em}
+.aide{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px}
+.aide summary{font-weight:bold;cursor:pointer}
+.aide ol,.aide ul{margin:6px 0 6px 20px;padding:0}
 .t{margin:0}
 footer{max-width:760px;margin:0 auto;padding:6px 14px 20px;color:var(--muted);font-size:.8em}
 .toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;opacity:0;pointer-events:none;transition:opacity .3s;max-width:90%}
@@ -79,6 +93,24 @@ footer{max-width:760px;margin:0 auto;padding:6px 14px 20px;color:var(--muted);fo
   <p>Pour la <span id="h-dest"></span> · Maison de repos : <b id="h-home"></b></p>
 </div></header>
 <main id="main">
+
+<nav class="modes" id="modes">
+  <button type="button" data-m="new" class="on">➕ Nouvelle demande</button>
+  <button type="button" data-m="modif">✏ Modifier</button>
+  <button type="button" data-m="annul">✖ Annuler</button>
+</nav>
+<details class="aide" id="aide"><summary>❓ Mode d'emploi (30 secondes)</summary>
+  <p><b>Nouvelle demande</b> (au moins 5 jours ouvrables avant le transport) :</p>
+  <ol>
+    <li><b>Pour qui ?</b> touchez le nom du résident dans la liste (s'il est déjà venu), ou tapez son nom. Choisissez comment il se déplace.</li>
+    <li><b>Où et quand ?</b> choisissez la date, tapez le lieu (ex. « Libra »), puis l'heure. Une fois le rendez-vous complété, l'appli propose d'en <b>ajouter un autre</b> le même jour (même lieu ou autre adresse).</li>
+    <li><b>Trajet</b>, puis <b>votre prénom</b> et votre téléphone.</li>
+    <li>Appuyez sur <b>Vérifier ma demande</b>, relisez, puis <b>Envoyer</b> : votre messagerie s'ouvre avec le mail prêt. Il reste à l'envoyer.</li>
+  </ol>
+  <p><b>Résident déjà venu :</b> « même demande » remplit tout, il reste à choisir la date. ⭐ = résident habituel, ✕ = le retirer de la liste.</p>
+  <p><b>Modifier ou annuler :</b> les 10 dernières demandes envoyées s'affichent. Touchez celle qui change : tout se remplit.</p>
+  <p><b>Urgent ou moins de 5 jours ouvrables ?</b> Téléphonez au <b class="cfg-tel"></b> (<span class="cfg-hor"></span>).</p>
+</details>
 
 <div id="recap" hidden>
   <section>
@@ -107,11 +139,11 @@ footer{max-width:760px;margin:0 auto;padding:6px 14px 20px;color:var(--muted);fo
     <div class="fiches" id="fiches"></div>
   </div>
   <div class="row">
-    <div><label for="nom">NOM <span class="hint">(en majuscules)</span></label><input type="text" id="nom" autocomplete="off" maxlength="40"></div>
-    <div><label for="prenom">Prénom</label><input type="text" id="prenom" autocomplete="off" maxlength="40"></div>
+    <div><label for="nom">NOM <span class="hint">(se met en majuscules tout seul)</span></label><input type="text" id="nom" data-fmt="nom" autocomplete="off" maxlength="40"></div>
+    <div><label for="prenom">Prénom</label><input type="text" id="prenom" data-fmt="prenom" autocomplete="off" maxlength="40"></div>
   </div>
   <label for="naiss">Date de naissance <span class="hint">(sur la carte d'identité) JJ/MM/AAAA</span></label>
-  <input type="text" id="naiss" inputmode="numeric" placeholder="05/03/1938" maxlength="10" autocomplete="off">
+  <input type="text" id="naiss" data-fmt="date" inputmode="numeric" placeholder="05/03/1938" maxlength="10" autocomplete="off">
   <label class="chk"><input type="checkbox" id="premier"><span><b>Résident arrivé récemment</b> (premier transport avec nous)<br><span class="hint">La facturation pourra être transmise plus tard : un rappel sera proposé.</span></span></label>
   <div id="bim" class="box" hidden>
     <label for="vign" style="margin-top:0">Vignette de mutuelle <span class="hint">(facultatif) 6 chiffres, ex. 110/110</span></label>
@@ -132,7 +164,8 @@ footer{max-width:760px;margin:0 auto;padding:6px 14px 20px;color:var(--muted);fo
     <label class="tile"><input type="radio" name="mob" value="autre"><span>✍ Autre</span></label>
   </div>
   <div id="mob-chaise" class="box" hidden>
-    <b>La chaise est :</b> <span class="hint">(cochez ce qui s'applique)</span>
+    <b>La chaise est :</b> <span class="hint">(normale, ou cochez ce qui s'applique)</span>
+    <label class="chk"><input type="checkbox" id="c-norm" checked><span>normale</span></label>
     <label class="chk"><input type="checkbox" id="c-elec"><span>électrique</span></label>
     <label class="chk"><input type="checkbox" id="c-large"><span>large</span></label>
     <label class="chk"><input type="checkbox" id="c-haute"><span>haute</span></label>
@@ -163,50 +196,11 @@ footer{max-width:760px;margin:0 auto;padding:6px 14px 20px;color:var(--muted);fo
   <label for="date" style="margin-top:0">Date du transport</label>
   <input type="date" id="date">
   <div id="date-msg" class="msg" hidden></div>
-
-  <label for="dest">Où va-t-il ? <span class="hint">tapez le nom : hôpital, médecin, cabinet…</span></label>
-  <div class="rel"><input type="text" id="dest" autocomplete="off" maxlength="90" placeholder="ex. Libramont, Arlon, Dr Durand…"></div>
-  <div id="autre-box" class="box" hidden>
-    <b>Ce lieu n'est pas dans la liste.</b> Complétez :
-    <label for="spec">Qui est-ce ? <span class="hint">(médecin généraliste, opticien, kiné…)</span></label>
-    <input type="text" id="spec" maxlength="60">
-    <label for="adr">Adresse complète</label>
-    <input type="text" id="adr" maxlength="120" placeholder="Rue, numéro, code postal, localité">
-    <label class="chk"><input type="checkbox" id="adr-inc"><span>Je ne connais pas l'adresse (la Croix-Rouge la complétera)</span></label>
+  <div id="rdvs"></div>
+  <div id="add-prompt" class="ajout" hidden>
+    <b>✅ Rendez-vous complété.</b> Y a-t-il un autre rendez-vous ce jour-là ?<br><span class="hint">sinon, passez simplement à la suite (trajet, puis demandeur)</span>
+    <button class="btn big" id="btn-add" type="button" style="margin-top:8px">➕ Oui, ajouter un rendez-vous</button>
   </div>
-
-  <div id="type-box" hidden>
-    <span class="lbl">Type de rendez-vous</span>
-    <div class="tiles" id="types">
-      <label class="tile"><input type="radio" name="type" value="consult" checked><span>🩺 Consultation<small>médecin, contrôle…</small></span></label>
-      <label class="tile"><input type="radio" name="type" value="img"><span>🩻 Imagerie<small>radio, scanner, IRM…</small></span></label>
-      <label class="tile"><input type="radio" name="type" value="inf"><span>💉 Soins infirmiers<small>injection, prise de sang, plaies</small></span></label>
-      <label class="tile"><input type="radio" name="type" value="urg"><span>🚑 Urgences</span></label>
-      <label class="tile"><input type="radio" name="type" value="onco"><span>🎗 Oncologie<small>hématologie, chimio…</small></span></label>
-      <label class="tile"><input type="radio" name="type" value="dia"><span>🩸 Dialyse</span></label>
-      <label class="tile"><input type="radio" name="type" value="reva"><span>🏃 Revalidation</span></label>
-    </div>
-  </div>
-
-  <div id="consult-box" hidden>
-    <div id="med-box">
-      <label for="med">Médecin <span class="hint">(tapez les premières lettres du nom)</span></label>
-      <div class="rel"><input type="text" id="med" autocomplete="off" maxlength="60"></div>
-      <label class="chk"><input type="checkbox" id="med-inconnu"><span>Je ne connais pas le médecin</span></label>
-    </div>
-    <div id="svc-box">
-      <label for="svc">Service <span class="hint" id="svc-hint">(facultatif)</span></label>
-      <div class="rel"><input type="text" id="svc" autocomplete="off" maxlength="60"></div>
-    </div>
-    <span class="lbl">Motif</span>
-    <div class="tiles" id="motifs"></div>
-  </div>
-  <div id="choix-box" hidden><span class="lbl" id="choix-lbl"></span><div class="tiles" id="choix"></div>
-    <div id="choix-autre" hidden><label for="choix-txt" style="margin-top:8px">Précisez</label><input type="text" id="choix-txt" maxlength="60"></div></div>
-  <div id="extra-box" hidden><label for="extra" id="extra-lbl"></label><input type="text" id="extra" maxlength="80"></div>
-
-  <label for="heure" id="heure-lbl">Heure du rendez-vous</label>
-  <input type="time" id="heure">
 
   <div id="rec-box" hidden>
     <label class="chk"><input type="checkbox" id="c-rec"><span><b>Ce transport se répète</b> (plusieurs jours de suite ou chaque semaine)</span></label>
@@ -229,6 +223,7 @@ footer{max-width:760px;margin:0 auto;padding:6px 14px 20px;color:var(--muted);fo
     <label class="tile"><input type="radio" name="trajet" value="Aller simple"><span>→ Aller simple</span></label>
     <label class="tile"><input type="radio" name="trajet" value="Retour simple"><span>← Retour simple</span></label>
   </div>
+  <p id="multi-hint" class="hint" hidden>Plusieurs lieux ce jour-là : précisez dans les remarques s'il faut repasser par la maison de repos entre les rendez-vous.</p>
   <span class="lbl">Départ</span>
   <div class="tiles" style="grid-template-columns:1fr 1fr">
     <label class="tile sm"><input type="radio" name="depart" value="maison" checked><span>De la maison de repos</span></label>
@@ -241,6 +236,63 @@ footer{max-width:760px;margin:0 auto;padding:6px 14px 20px;color:var(--muted);fo
   <textarea id="remarques" maxlength="400"></textarea>
 </section>
 
+</div>
+
+<form id="form-annul" hidden onsubmit="return false">
+  <section>
+    <h2><span class="n">1</span>Quel transport annuler ?</h2>
+    <div class="recents" id="an-recents" hidden><b>Mes dernières demandes</b> <span class="hint">touchez celle à annuler</span><div id="an-recents-btns"></div></div>
+    <div class="row"><div><label for="an-nom">NOM</label><input type="text" id="an-nom" data-fmt="nom" autocomplete="off" maxlength="40"></div>
+      <div><label for="an-prenom">Prénom</label><input type="text" id="an-prenom" data-fmt="prenom" autocomplete="off" maxlength="40"></div></div>
+    <label for="an-naiss">Date de naissance <span class="hint">JJ/MM/AAAA</span></label><input type="text" id="an-naiss" data-fmt="date" inputmode="numeric" maxlength="10" placeholder="05/03/1938">
+    <label for="an-date">Date du transport à annuler</label><input type="date" id="an-date">
+    <label for="an-heure">Heure du rendez-vous <span class="hint">(facultatif)</span></label><input type="time" id="an-heure">
+    <label for="an-dest">Destination <span class="hint">(facultatif)</span></label><input type="text" id="an-dest" maxlength="100" autocomplete="off">
+    <label for="an-serie">Fait-il partie d'une série (répétition) ? <span class="hint">dialyse, chimiothérapie, revalidation…</span></label>
+    <select id="an-serie"><option value="">Non, transport isolé</option><option value="date">Oui – annuler seulement cette date</option><option value="suite">Oui – cette date et toutes les suivantes</option><option value="tout">Oui – toute la série</option></select>
+    <div id="an-tardif" class="warn" hidden></div>
+  </section>
+  <section>
+    <h2><span class="n">2</span>Pourquoi ?</h2>
+    <div class="tiles" id="an-raisons"></div>
+    <div id="an-raison-autre" hidden><label for="an-raison-txt">Précisez</label><input type="text" id="an-raison-txt" maxlength="100"></div>
+  </section>
+</form>
+
+<form id="form-modif" hidden onsubmit="return false">
+  <section>
+    <h2><span class="n">1</span>Quel transport modifier ?</h2>
+    <div class="recents" id="mo-recents" hidden><b>Mes dernières demandes</b> <span class="hint">touchez celle à modifier</span><div id="mo-recents-btns"></div></div>
+    <div class="row"><div><label for="mo-nom">NOM</label><input type="text" id="mo-nom" data-fmt="nom" autocomplete="off" maxlength="40"></div>
+      <div><label for="mo-prenom">Prénom</label><input type="text" id="mo-prenom" data-fmt="prenom" autocomplete="off" maxlength="40"></div></div>
+    <label for="mo-naiss">Date de naissance <span class="hint">JJ/MM/AAAA</span></label><input type="text" id="mo-naiss" data-fmt="date" inputmode="numeric" maxlength="10" placeholder="05/03/1938">
+    <label for="mo-date">Date du transport prévue</label><input type="date" id="mo-date">
+    <label for="mo-dest">Destination prévue <span class="hint">(facultatif)</span></label><input type="text" id="mo-dest" maxlength="100" autocomplete="off">
+    <label for="mo-serie">Fait-il partie d'une série (répétition) ? <span class="hint">dialyse, chimiothérapie, revalidation…</span></label>
+    <select id="mo-serie"><option value="">Non, transport isolé</option><option value="date">Oui – modifier seulement cette date</option><option value="suite">Oui – cette date et toutes les suivantes</option><option value="tout">Oui – toute la série</option></select>
+    <div id="mo-tardif" class="warn" hidden></div>
+  </section>
+  <section id="mo-quoi">
+    <h2><span class="n">2</span>Qu'est-ce qui change ?</h2>
+    <p class="hint" style="margin-top:-4px">cochez ce qui change, puis remplissez seulement les champs qui apparaissent</p>
+    <label class="chk"><input type="checkbox" class="mq" data-b="b-date"><span><b>La date</b> du transport</span></label>
+    <div class="box" id="b-date" hidden><label for="mo-ndate" style="margin-top:0">Nouvelle date</label><input type="date" id="mo-ndate"></div>
+    <label class="chk"><input type="checkbox" class="mq" data-b="b-heure"><span><b>L'heure</b> du rendez-vous</span></label>
+    <div class="box" id="b-heure" hidden><div id="mo-heures"></div><button class="link" id="mo-addh" type="button">➕ Autre rendez-vous à changer</button></div>
+    <label class="chk"><input type="checkbox" class="mq" data-b="b-retour"><span><b>L'heure de retour</b></span></label>
+    <div class="box" id="b-retour" hidden><label for="mo-hret" style="margin-top:0">Nouvelle heure de retour</label><input type="time" id="mo-hret"></div>
+    <label class="chk"><input type="checkbox" class="mq" data-b="b-dest"><span><b>La destination</b></span></label>
+    <div class="box" id="b-dest" hidden><label for="mo-ndest" style="margin-top:0">Nouvelle destination</label><input type="text" id="mo-ndest" maxlength="100" autocomplete="off" placeholder="hôpital ou adresse"></div>
+    <label class="chk"><input type="checkbox" class="mq" data-b="b-besoins"><span><b>Les besoins</b> du résident (mobilité, oxygène…)</span></label>
+    <div class="box" id="b-besoins" hidden><label for="mo-besoins" style="margin-top:0">Précisez ce qui change</label><input type="text" id="mo-besoins" maxlength="150"></div>
+    <label class="chk"><input type="checkbox" class="mq" data-b="b-accomp"><span><b>Les accompagnants</b></span></label>
+    <div class="box" id="b-accomp" hidden><label for="mo-accomp" style="margin-top:0">Précisez</label><input type="text" id="mo-accomp" maxlength="150"></div>
+    <label class="chk"><input type="checkbox" class="mq" data-b="b-autre"><span><b>Autre chose</b></span></label>
+    <div class="box" id="b-autre" hidden><label for="mo-autre" style="margin-top:0">Précisez le changement</label><textarea id="mo-autre" maxlength="300"></textarea></div>
+  </section>
+</form>
+
+<div id="dem-zone">
 <section id="s4">
   <h2><span class="n">4</span>Qui fait la demande ?</h2>
   <div id="dem-resume" class="box" hidden><span id="dem-txt"></span> <button class="link" id="dem-changer" type="button">Changer</button></div>
@@ -253,9 +305,9 @@ footer{max-width:760px;margin:0 auto;padding:6px 14px 20px;color:var(--muted);fo
     <input type="tel" id="dem-tel" maxlength="20" inputmode="tel">
   </div>
 </section>
-
-<p style="text-align:center"><a class="link" href="#" id="lien-complet">Modifier ou annuler une demande, ou cas particulier : formulaire complet</a></p>
 </div>
+
+<p style="text-align:center"><a class="link" href="#" id="lien-complet">Cas particulier : formulaire complet</a></p>
 
 <footer>Cette page n'envoie rien sur internet : le mail part depuis votre messagerie. Les résidents déjà demandés sont retenus <b>sur cet appareil seulement</b> (ne pas utiliser sur un ordinateur public). <button class="link" id="effacer" type="button" style="font-size:1em">Effacer les données de cet appareil</button></footer>
 </main>
@@ -331,6 +383,19 @@ function sha256(txt){
 const empreinte = code => sha256('mcr-opont|'+code).slice(0,24);
 
 /* Quel home ? Uniquement le code du lien personnel : pas de choix, pas de mémoire sur le PC */
+
+const HOP_SIMPLES = [
+  { groupe:'Vivalia',   nom:'Hôpital psychiatrique Vivalia de Bertrix',  adresse:'Rue des Ardoisières 100, 6880 Bertrix', spec:'' },
+  { groupe:'Liège',     nom:'CHU de Liège – Sart Tilman',                adresse:"Avenue de l'Hôpital 1, 4000 Liège", spec:'' },
+  { groupe:'Liège',     nom:'CHC MontLégia',                             adresse:'Boulevard Patience et Beaujonc 2, 4000 Liège', spec:'' },
+  { groupe:'Liège',     nom:'CHR de la Citadelle',                       adresse:'Boulevard du Douzième de Ligne 1, 4000 Liège', spec:'' },
+  { groupe:'Namur',     nom:'CHU UCL Namur – Sainte-Élisabeth',          adresse:'Place Louise Godin 15, 5000 Namur', spec:'' },
+  { groupe:'Namur',     nom:'CHU UCL Namur – Mont-Godinne',              adresse:'Avenue Docteur G. Thérasse 1, 5530 Yvoir', spec:'' },
+  { groupe:'Namur',     nom:'CHR Sambre et Meuse – site Meuse',          adresse:'Avenue Albert Ier 185, 5000 Namur', spec:'' },
+  { groupe:'Bruxelles', nom:'CHU Saint-Pierre',                          adresse:'Rue Haute 322, 1000 Bruxelles', spec:'' },
+  { groupe:'Bruxelles', nom:'CHU Brugmann',                              adresse:'Place Arthur Van Gehuchten 4, 1020 Bruxelles', spec:'' },
+  { groupe:'Bruxelles', nom:'Hôpital Erasme',                            adresse:'Route de Lennik 808, 1070 Anderlecht', spec:'' }
+];
 
 const MOTIFS = [
   { v:'Consultation' },
@@ -598,22 +663,11 @@ const radio = n => { const r = document.querySelector('input[name="'+n+'"]:check
 const lire = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v==null ? d : v; } catch(e){ return d; } };
 const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
 const JOUR = 86400000;
+const fire = el => el.dispatchEvent(new Event('change', { bubbles:true }));
+const clickIn = (root, sel, v) => { const e = root.querySelector(sel.replace('%', String(v).replace(/"/g,'\\"'))); if (e){ e.checked = true; fire(e); } return !!e; };
 let tT; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('show'), 3500); };
 
 /* ===================== LIEN DE LA MAISON ===================== */
-const HOP_SIMPLES = [
-  { groupe:'Vivalia',   nom:'Hôpital psychiatrique Vivalia de Bertrix',  adresse:'Rue des Ardoisières 100, 6880 Bertrix', spec:'' },
-  { groupe:'Liège',     nom:'CHU de Liège – Sart Tilman',                adresse:"Avenue de l'Hôpital 1, 4000 Liège", spec:'' },
-  { groupe:'Liège',     nom:'CHC MontLégia',                             adresse:'Boulevard Patience et Beaujonc 2, 4000 Liège', spec:'' },
-  { groupe:'Liège',     nom:'CHR de la Citadelle',                       adresse:'Boulevard du Douzième de Ligne 1, 4000 Liège', spec:'' },
-  { groupe:'Namur',     nom:'CHU UCL Namur – Sainte-Élisabeth',          adresse:'Place Louise Godin 15, 5000 Namur', spec:'' },
-  { groupe:'Namur',     nom:'CHU UCL Namur – Mont-Godinne',              adresse:'Avenue Docteur G. Thérasse 1, 5530 Yvoir', spec:'' },
-  { groupe:'Namur',     nom:'CHR Sambre et Meuse – site Meuse',          adresse:'Avenue Albert Ier 185, 5000 Namur', spec:'' },
-  { groupe:'Bruxelles', nom:'CHU Saint-Pierre',                          adresse:'Rue Haute 322, 1000 Bruxelles', spec:'' },
-  { groupe:'Bruxelles', nom:'CHU Brugmann',                              adresse:'Place Arthur Van Gehuchten 4, 1020 Bruxelles', spec:'' },
-  { groupe:'Bruxelles', nom:'Hôpital Erasme',                            adresse:'Route de Lennik 808, 1070 Anderlecht', spec:'' }
-];
-
 const HOME_CODE = (() => {
   const c = (new URLSearchParams(location.search).get('home') || '').toLowerCase().trim();
   if (!c) return '';
@@ -621,8 +675,8 @@ const HOME_CODE = (() => {
   return Object.prototype.hasOwnProperty.call(HOMES, e) ? e : '';
 })();
 if (!HOME_CODE){
-  $('#form').innerHTML = '<section><h2>Ce lien n\'est pas valide</h2><p>Utilisez le <b>lien personnel</b> transmis par la Croix-Rouge à votre maison de repos.</p><p>Besoin d\'aide : <b>'+CONFIG.tel+'</b> ('+CONFIG.horaires+').</p></section>';
-  $('#barre').hidden = true; document.querySelector('footer').hidden = true;
+  $('#main').innerHTML = '<section><h2>Ce lien n\'est pas valide</h2><p>Utilisez le <b>lien personnel</b> transmis par la Croix-Rouge à votre maison de repos.</p><p>Besoin d\'aide : <b>'+CONFIG.tel+'</b> ('+CONFIG.horaires+').</p></section>';
+  $('#barre').hidden = true;
   $('#h-dest').textContent = CONFIG.destNom; $('#h-home').textContent = '–'; $('#t-mail').textContent = CONFIG.email;
   return;
 }
@@ -630,7 +684,8 @@ const HOME = HOMES[HOME_CODE];
 document.title = 'Demande de transport – '+HOME.nom+' (nouveau modèle)';
 $('#h-dest').textContent = CONFIG.destNom+' ('+CONFIG.destAdr+')'; $('#h-home').textContent = HOME.nom; $('#t-mail').textContent = CONFIG.email;
 $$('.cfg-mail').forEach(e => e.textContent = CONFIG.email); $('#att-adr').textContent = CONFIG.destNom+', '+CONFIG.destAdr;
-const K_RES = 'v2res-'+HOME.court, K_DEM = 'v2dem-'+HOME.court, K_LIEUX = 'v2lieux-'+HOME.court;
+$$('.cfg-tel').forEach(e => e.textContent = CONFIG.tel); $$('.cfg-hor').forEach(e => e.textContent = CONFIG.horaires);
+const K_RES = 'v2res-'+HOME.court, K_DEM = 'v2dem-'+HOME.court, K_LIEUX = 'v2lieux-'+HOME.court, K_LOG = 'v2log-'+HOME.court;
 
 /* ===================== DATES ===================== */
 const fmtShort = s => s.split('-').reverse().join('/');
@@ -652,7 +707,10 @@ for (let n = 0; n < CONFIG.delaiOuvrables; ){ minD.setDate(minD.getDate()+1); if
 minD.setDate(minD.getDate()+1);
 while (!ouvrable(minD)) minD.setDate(minD.getDate()+1);
 const MIN = iso(minD), TODAY = iso(new Date());
-$('#date').min = MIN;
+const NEXT_OUVRABLE = (() => { const d = new Date(); d.setHours(0,0,0,0); do { d.setDate(d.getDate()+1); } while (!ouvrable(d)); return iso(d); })();
+const estTardif = d => !!d && d >= TODAY && d <= NEXT_OUVRABLE;
+const receptionOuverte = () => { const n = new Date(), j = n.getDay(), h = n.getHours(); return j>=1 && j<=5 && h>=8 && h<12; };
+$('#date').min = MIN; $('#an-date').min = TODAY; $('#mo-date').min = TODAY; $('#mo-ndate').min = TODAY;
 $('#bandeau').innerHTML = '📅 <b>Pour une nouvelle demande, il faut au moins '+CONFIG.delaiOuvrables+' jours ouvrables.</b> Premier jour possible : <b>'+fmtLong(MIN)+'</b>.<br>Plus tôt : téléphonez au <b>'+CONFIG.tel+'</b> ('+CONFIG.horaires+', message vocal accepté).';
 const JOURS_ABR = ['dim','lun','mar','mer','jeu','ven','sam'];
 const libDate = i => JOURS_ABR[dateDe(i).getDay()]+' '+fmtShort(i).slice(0,5);
@@ -662,6 +720,17 @@ function validBirth(s){
   const d=+m[1], mo=+m[2], y=+m[3], dt=new Date(y,mo-1,d);
   return dt.getFullYear()===y && dt.getMonth()===mo-1 && dt.getDate()===d && y>=1900 && dt<new Date();
 }
+
+/* ===================== NOMS : majuscules et capitales automatiques ===================== */
+const capPrenom = s => s.toLowerCase().replace(/(^|[\s\-'’])([a-zà-ÿ])/g, (m, a, b) => a+b.toUpperCase());
+document.addEventListener('input', e => {
+  const t = e.target, f = t.dataset && t.dataset.fmt; if (!f) return;
+  const p = t.selectionStart;
+  if (f==='nom') t.value = t.value.toUpperCase();
+  else if (f==='prenom') t.value = capPrenom(t.value);
+  else if (f==='date'){ const d = t.value.replace(/\D/g,'').slice(0,8); t.value = d.length>4 ? d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4) : d.length>2 ? d.slice(0,2)+'/'+d.slice(2) : d; return; }
+  try { t.setSelectionRange(p, p); } catch(e){}
+});
 
 /* ===================== MÉDECINS ===================== */
 const TITRES = /^(Dr|Pr|Mme|M\.|Ph)$/;
@@ -699,99 +768,178 @@ function suggest(input, getItems, onPick){
       if (it.head){ const h = document.createElement('div'); h.className = 'head'; h.textContent = it.head; box.appendChild(h); return; }
       const b = document.createElement('button'); b.type = 'button'; b.textContent = it.v;
       b.addEventListener('mousedown', e => e.preventDefault());
-      b.addEventListener('click', () => { input.value = it.v; box.hidden = true; if (onPick) onPick(it); input.dispatchEvent(new Event('change', { bubbles:true })); });
+      b.addEventListener('click', () => { input.value = it.v; box.hidden = true; if (onPick) onPick(it); fire(input); });
       box.appendChild(b);
     });
     box.hidden = !out.length;
   };
-  input.addEventListener('input', show); input.addEventListener('focus', () => { show(); setTimeout(() => input.scrollIntoView({ block:'center' }), 250); });
+  input.addEventListener('input', show);
+  input.addEventListener('focus', () => { show(); setTimeout(() => input.scrollIntoView({ block:'center' }), 250); });
   input.addEventListener('blur', () => setTimeout(() => { box.hidden = true; }, 150));
 }
-
-/* ===================== DESTINATION ===================== */
 const lireLieux = () => lire(K_LIEUX, []);
-const curHop = () => { const n = norm($('#dest').value); return n ? HOPITAUX.find(h => norm(h.nom)===n) || null : null; };
-const curSimple = () => { const n = norm($('#dest').value); return n ? HOP_SIMPLES.find(h => norm(h.nom)===n) || null : null; };
-const curLieu = () => { const n = norm($('#dest').value); return n ? lireLieux().find(l => norm(l.nom)===n) || null : null; };
-const destVide = () => !$('#dest').value.trim();
-const estAutre = () => !destVide() && !curHop() && !curSimple();
-suggest($('#dest'), () => {
+function listeDest(){
   const o = [{ head:'Hôpitaux Vivalia' }].concat(HOPITAUX.map(h => ({ v:h.nom, cherche:h.adresse })));
+  HOP_SIMPLES.filter(x => x.groupe==='Vivalia').forEach(x => o.push({ v:x.nom, cherche:x.adresse }));
   ['Liège','Namur','Bruxelles'].forEach(g => { o.push({ head:g }); HOP_SIMPLES.filter(x => x.groupe===g).forEach(x => o.push({ v:x.nom, cherche:x.adresse })); });
-  HOP_SIMPLES.filter(x => x.groupe==='Vivalia').forEach(x => o.splice(HOPITAUX.length+1, 0, { v:x.nom, cherche:x.adresse }));
   const l = lireLieux(); if (l.length){ o.push({ head:'Lieux déjà utilisés' }); l.forEach(x => o.push({ v:x.nom, cherche:x.spec+' '+x.adresse })); }
   return o;
-}, it => { const l = lireLieux().find(x => x.nom===it.v); if (l){ $('#dest').value = l.nom; $('#spec').value = l.spec||''; $('#adr').value = l.adresse||''; } });
+}
 
-/* ===================== ÉTAT DU FORMULAIRE ===================== */
-const type = () => radio('type') || 'consult';
-const typeActif = () => curHop() ? type() : 'consult';
-let choix = '';   /* choix dans une liste de pastilles (examen, soin, type onco, motif urgences) */
-let motif = '';
-const MOB_LBL = { valide:'Valide (marche seul)', devant:"Chaise roulante - peut s'asseoir devant", chaise:'Chaise roulante', deamb:'Déambulateur', beq:'Béquilles / canne', autre:'Autre' };
+/* ===================== RENDEZ-VOUS (1 à 3) ===================== */
+const rdvBox = $('#rdvs'); let seq = 0, rk = 0;
+const blocs = () => Array.from(rdvBox.children);
+const Q = (d, s) => d.querySelector(s);
+const meme = d => { const i = blocs().indexOf(d); if (i<=0) return false; const r = Q(d, 'input[name="meme-'+d.dataset.k+'"]:checked'); return !r || r.value==='oui'; };
+const src = d => meme(d) ? src(blocs()[blocs().indexOf(d)-1]) : d;
+const destTxt = d => Q(src(d), '.dest').value.trim();
+const hopD = d => { const n = norm(destTxt(d)); return n ? HOPITAUX.find(h => norm(h.nom)===n) || null : null; };
+const simpleD = d => { const n = norm(destTxt(d)); return n ? HOP_SIMPLES.find(h => norm(h.nom)===n) || null : null; };
+const videD = d => !destTxt(d);
+const autreD = d => !videD(d) && !hopD(d) && !simpleD(d);
+const nomLieu = d => { const h = hopD(d) || simpleD(d); return h ? h.nom : destTxt(d); };
+const typeD = d => (Q(d, 'input[name="type-'+d.dataset.k+'"]:checked') || {}).value || 'consult';
+const typeActif = d => hopD(d) ? typeD(d) : 'consult';
+const libChoix = d => d._.choix==='Autre…' ? Q(d, '.choix-txt').value.trim() : d._.choix;
 
+function addRdv(){
+  if (blocs().length >= CONFIG.maxRdv) return null;
+  const k = ++rk, d = document.createElement('div'); d.className = 'rdv'; d.dataset.k = k; d._ = { choix:'', ct:'', motif:'' };
+  d.innerHTML = `<div class="rdv-head"><h3 class="titre"></h3><button type="button" class="link rm">✕ Retirer ce rendez-vous</button></div>
+  <div class="meme-box" hidden><span class="lbl" style="margin-top:6px">Même lieu que le rendez-vous précédent ?</span>
+    <div class="tiles" style="grid-template-columns:1fr 1fr"><label class="tile sm"><input type="radio" name="meme-${k}" value="oui" checked><span>Oui, même adresse</span></label><label class="tile sm"><input type="radio" name="meme-${k}" value="non"><span>Non, autre adresse</span></label></div></div>
+  <div class="lieu-box"><label for="r${k}-dest">Où va-t-il ? <span class="hint">tapez le nom : hôpital, médecin, cabinet…</span></label>
+    <div class="rel"><input type="text" class="dest" id="r${k}-dest" autocomplete="off" maxlength="90" placeholder="ex. Libramont, Arlon, Dr Durand…"></div>
+    <div class="autre-box box" hidden><b>Ce lieu n'est pas dans la liste.</b> Complétez :
+      <label for="r${k}-spec">Qui est-ce ? <span class="hint">médecin généraliste, opticien, kiné…</span></label><input type="text" class="spec" id="r${k}-spec" maxlength="60">
+      <label for="r${k}-adr">Adresse complète</label><input type="text" class="adr" id="r${k}-adr" maxlength="120" placeholder="Rue, numéro, code postal, localité">
+      <label class="chk"><input type="checkbox" class="adr-inc"><span>Je ne connais pas l'adresse (la Croix-Rouge la complétera)</span></label></div></div>
+  <div class="type-box" hidden><span class="lbl">Type de rendez-vous</span><div class="tiles">
+    <label class="tile"><input type="radio" name="type-${k}" value="consult" checked><span>🩺 Consultation<small>médecin, contrôle…</small></span></label>
+    <label class="tile"><input type="radio" name="type-${k}" value="img"><span>🩻 Imagerie<small>radio, scanner, IRM…</small></span></label>
+    <label class="tile"><input type="radio" name="type-${k}" value="inf"><span>💉 Soins infirmiers<small>injection, prise de sang, plaies</small></span></label>
+    <label class="tile"><input type="radio" name="type-${k}" value="urg"><span>🚑 Urgences</span></label>
+    <label class="tile"><input type="radio" name="type-${k}" value="onco"><span>🎗 Oncologie<small>hématologie, chimio…</small></span></label>
+    <label class="tile"><input type="radio" name="type-${k}" value="dia"><span>🩸 Dialyse</span></label>
+    <label class="tile"><input type="radio" name="type-${k}" value="reva"><span>🏃 Revalidation</span></label></div></div>
+  <div class="consult-box" hidden>
+    <div class="med-box"><label for="r${k}-med">Médecin <span class="hint">tapez les premières lettres du nom</span></label><div class="rel"><input type="text" class="med" id="r${k}-med" autocomplete="off" maxlength="60"></div>
+      <label class="chk inc-lbl"><input type="checkbox" class="med-inc"><span>Je ne connais pas le médecin</span></label></div>
+    <label for="r${k}-svc">Service <span class="hint svc-hint">facultatif</span></label><div class="rel"><input type="text" class="svc" id="r${k}-svc" autocomplete="off" maxlength="60"></div>
+    <span class="lbl">Motif</span><div class="tiles motifs" id="r${k}-motifs"></div></div>
+  <div class="choix-box" hidden><span class="lbl choix-lbl" id="r${k}-choix"></span><div class="tiles choix"></div>
+    <div class="choix-autre" hidden><label for="r${k}-ctxt" style="margin-top:8px">Précisez</label><input type="text" class="choix-txt" id="r${k}-ctxt" maxlength="60"></div></div>
+  <div class="extra-box" hidden><label class="extra-lbl" for="r${k}-extra"></label><input type="text" class="extra" id="r${k}-extra" maxlength="80"></div>
+  <label class="heure-lbl" for="r${k}-heure">Heure du rendez-vous</label><input type="time" class="heure" id="r${k}-heure">`;
+  rdvBox.appendChild(d);
+  suggest(Q(d, '.dest'), listeDest, it => { const l = lireLieux().find(x => x.nom===it.v); if (l){ Q(d, '.spec').value = l.spec||''; Q(d, '.adr').value = l.adresse||''; } });
+  suggest(Q(d, '.med'), () => { const h = hopD(d); if (!h) return []; const idx = indexMed(h); return Object.keys(idx).sort((a,b)=>a.localeCompare(b,'fr')).map(x => ({ v:labelMed(x, idx[x]), k:x })); },
+    it => { const h = hopD(d); if (!h) return; const e = indexMed(h)[it.k]; if (e && e.services.length===1) Q(d, '.svc').value = e.services[0]; Q(d, '.med-inc').checked = false; });
+  suggest(Q(d, '.svc'), () => { const h = hopD(d); return h ? tousServices(h).map(v => ({ v })) : []; });
+  Q(d, '.med-inc').addEventListener('change', e => { if (e.target.checked) Q(d, '.med').value = ''; });
+  Q(d, '.med').addEventListener('input', () => { if (Q(d, '.med').value) Q(d, '.med-inc').checked = false; });
+  pastilles(Q(d, '.motifs'), MOTIFS.map(m => m.v), '', x => { d._.motif = x; majTout(); majPhrase(); });
+  Q(d, '.rm').addEventListener('click', () => { d.remove(); majTout(); majPhrase(); });
+  majTout();
+  return d;
+}
 function pastilles(box, liste, cur, onSel, aussiAutre){
   box.innerHTML = '';
   liste.concat(aussiAutre ? ['Autre…'] : []).forEach(x => {
     const l = document.createElement('label'); l.className = 'tile sm';
-    l.innerHTML = '<input type="radio" name="p-'+box.id+'" value="'+esc(x)+'"><span>'+esc(x)+'</span>';
-    if (x===cur) l.querySelector('input').checked = true;
-    l.querySelector('input').addEventListener('change', () => onSel(x));
+    l.innerHTML = '<input type="radio" name="p-'+Math.random().toString(36).slice(2,8)+box.className.replace(/\W/g,'')+'" value="'+esc(x)+'"><span>'+esc(x)+'</span>';
+    const i = l.querySelector('input'); i.name = box._nm || (box._nm = 'p-'+(++seq));
+    if (x===cur) i.checked = true;
+    i.addEventListener('change', () => onSel(x));
     box.appendChild(l);
   });
 }
-function majTout(){
-  const t = typeActif(), hop = curHop(), simple = curSimple(), autre = estAutre();
-  $('#autre-box').hidden = !autre;
-  $('#type-box').hidden = !hop;
-  $('#consult-box').hidden = !(t==='consult' && !autre && !destVide());
-  $('#med-box').hidden = false;   /* hôpital Vivalia : médecin de la liste ; autre hôpital : texte libre */
-  $('#med-inconnu').closest('label').hidden = !hop;
-  $('#svc-box').hidden = false;
-  $('#heure-lbl').textContent = t==='urg' ? "Heure d'arrivée (facultatif)" : 'Heure du rendez-vous';
-  /* liste de pastilles selon le type */
-  const cb = $('#choix-box'), liste = { img:EXAMENS, inf:SOINS, onco:ONCO, urg:URG_MOTIFS }[t];
-  const titre = { img:"Type d'examen", inf:'Type de soins', onco:'Type de rendez-vous', urg:'Motif (facultatif)' }[t];
+function majRdv(d){
+  const i = blocs().indexOf(d), hop = hopD(d), t = typeActif(d), autre = autreD(d), memeOk = meme(d);
+  Q(d, '.titre').textContent = 'Rendez-vous n°'+(i+1);
+  Q(d, '.rm').hidden = i===0;
+  Q(d, '.meme-box').hidden = i===0;
+  Q(d, '.lieu-box').hidden = memeOk;
+  Q(d, '.autre-box').hidden = !(!memeOk && autre);
+  Q(d, '.type-box').hidden = !hop;
+  Q(d, '.consult-box').hidden = !(t==='consult' && !autre && !videD(d));
+  Q(d, '.med-box .inc-lbl').hidden = !hop;
+  Q(d, '.svc-hint').textContent = hop ? 'facultatif – se remplit avec le médecin' : 'facultatif';
+  Q(d, '.heure-lbl').textContent = t==='urg' ? "Heure d'arrivée (facultatif)" : 'Heure du rendez-vous';
+  const cb = Q(d, '.choix-box'), liste = { img:EXAMENS, inf:SOINS, onco:ONCO, urg:URG_MOTIFS }[t];
   cb.hidden = !(hop && liste);
   if (!cb.hidden){
-    if ($('#choix-lbl').dataset.t !== t){ choix = ''; $('#choix-lbl').dataset.t = t; $('#choix-txt').value = ''; pastilles($('#choix'), liste, '', x => { choix = x; majTout(); majPhrase(); }, t!=='urg'); }
-    $('#choix-lbl').textContent = titre;
-    $('#choix-autre').hidden = choix!=='Autre…';
-  } else { $('#choix-lbl').dataset.t = ''; choix = choix; }
-  /* pastilles « motif » (consultation) */
-  const mb = $('#motifs');
-  if (!mb.children.length) pastilles(mb, MOTIFS.map(m => m.v), '', x => { motif = x; majTout(); majPhrase(); });
-  /* précision (durée / transfert / examen / dialyse…) */
-  const m = MOTIFS.find(x => x.v===motif);
-  let ex = null;
-  if (t==='consult' && m && m.x) ex = EXTRA[m.x];
-  else if (hop && t==='img') ex = EXTRA.examen;
-  else if (hop && (t==='dia' || t==='onco' || t==='reva')) ex = EXTRA.duree;
-  $('#extra-box').hidden = !ex;
-  if (ex){ $('#extra-lbl').textContent = ex.lbl+(ex.req ? ' *' : ''); $('#extra').placeholder = ex.ph || ''; $('#extra-box').dataset.mail = ex.mail; $('#extra-box').dataset.req = ex.req ? '1' : ''; }
-  else { $('#extra').value = ''; $('#extra-box').dataset.mail = ''; $('#extra-box').dataset.req = ''; }
-  /* services proposés */
-  $('#svc-hint').textContent = hop ? '(facultatif – se remplit avec le médecin)' : '(facultatif)';
+    if (d._.ct !== t){ d._.ct = t; d._.choix = ''; Q(d, '.choix-txt').value = ''; delete Q(d, '.choix')._nm; pastilles(Q(d, '.choix'), liste, '', x => { d._.choix = x; majTout(); majPhrase(); }, t!=='urg'); }
+    Q(d, '.choix-lbl').textContent = { img:"Type d'examen", inf:'Type de soins', onco:'Type de rendez-vous', urg:'Motif (facultatif)' }[t];
+    Q(d, '.choix-autre').hidden = d._.choix!=='Autre…';
+  } else d._.ct = '';
+  const m = MOTIFS.find(x => x.v===d._.motif); let ex = null;
+  if (t==='consult' && m && m.x) ex = EXTRA[m.x]; else if (hop && t==='img') ex = EXTRA.examen; else if (hop && (t==='dia' || t==='onco' || t==='reva')) ex = EXTRA.duree;
+  const eb = Q(d, '.extra-box'); eb.hidden = !ex;
+  if (ex){ Q(d, '.extra-lbl').textContent = ex.lbl+(ex.req ? ' *' : ''); Q(d, '.extra').placeholder = ex.ph || ''; eb.dataset.mail = ex.mail; eb.dataset.req = ex.req ? '1' : ''; }
+  else { Q(d, '.extra').value = ''; eb.dataset.mail = ''; eb.dataset.req = ''; }
+}
+function majTout(){
+  blocs().forEach(majRdv);
   $('#f-haute').hidden = !$('#c-haute').checked;
-  const mob = radio('mob');
-  $('#mob-chaise').hidden = mob!=='chaise'; $('#f-mob-autre').hidden = mob!=='autre';
+  const mob = radio('mob'); $('#mob-chaise').hidden = mob!=='chaise'; $('#f-mob-autre').hidden = mob!=='autre';
   $('#f-accomp-qui').hidden = $('#accomp').value==='0';
   $('#f-depart-adr').hidden = radio('depart')!=='autre';
   $('#bim').hidden = !$('#premier').checked;
+  $('#multi-hint').hidden = new Set(blocs().map(d => norm(nomLieu(d)))).size < 2;
+  const last = blocs()[blocs().length-1];
+  $('#add-prompt').hidden = !(last && blocs().length < CONFIG.maxRdv && erreursRdv(last).length===0);
   majBim(); majRec(); majDateMsg();
 }
+$('#btn-add').addEventListener('click', () => { const d = addRdv(); if (d){ majPhrase(); setTimeout(() => d.scrollIntoView({ behavior:'smooth', block:'start' }), 100); } });
+/* chaise : normale, ou une des autres propositions */
+['c-elec','c-large','c-haute','c-poids'].forEach(id => $('#'+id).addEventListener('change', () => { if ($('#'+id).checked) $('#c-norm').checked = false; else if (!['c-elec','c-large','c-haute','c-poids'].some(x => $('#'+x).checked)) $('#c-norm').checked = true; }));
+$('#c-norm').addEventListener('change', () => { if ($('#c-norm').checked) ['c-elec','c-large','c-haute','c-poids'].forEach(x => { $('#'+x).checked = false; }); else if (!['c-elec','c-large','c-haute','c-poids'].some(x => $('#'+x).checked)) $('#c-norm').checked = true; });
+$$('input[name=mob]').forEach(r => r.addEventListener('change', () => { if (r.value==='chaise' && r.checked && !['c-elec','c-large','c-haute','c-poids'].some(x => $('#'+x).checked)) $('#c-norm').checked = true; }));
 
-/* ===================== MÉDECIN / SERVICE ===================== */
-suggest($('#med'), () => { const h = curHop(); if (!h) return []; const idx = indexMed(h); return Object.keys(idx).sort((a,b)=>a.localeCompare(b,'fr')).map(k => ({ v:labelMed(k, idx[k]), k })); },
-  it => { const h = curHop(); if (!h) return; const e = indexMed(h)[it.k]; if (e && e.services.length===1) $('#svc').value = e.services[0]; $('#med-inconnu').checked = false; });
-suggest($('#svc'), () => { const h = curHop(); return h ? tousServices(h).map(v => ({ v })) : []; });
-$('#med-inconnu').addEventListener('change', () => { if ($('#med-inconnu').checked) $('#med').value = ''; });
-$('#med').addEventListener('input', () => { if ($('#med').value) $('#med-inconnu').checked = false; });
-function medInfo(){
-  const h = curHop(), raw = val('med'); if (!raw) return { type:'vide' };
+function medInfoD(d){
+  const h = hopD(d), raw = Q(d, '.med').value.trim(); if (!raw) return { type:'vide' };
   const n = norm(raw).replace(/^(dr|pr|docteur|professeur)\.?\s+/, '');
   if (h){ const idx = indexMed(h); const key = Object.keys(idx).find(k => norm(k)===n || norm(labelMed(k, idx[k]))===n); if (key) return { type:'med', key, e:idx[key] }; }
   return { type:'libre', v:raw };
+}
+function rdvTexte(d){
+  const sd = src(d);
+  if (autreD(d)){ const sp = Q(sd, '.spec').value.trim(); return nomLieu(d)+(sp ? ' ('+sp+')' : ''); }
+  const t = typeActif(d), hop = hopD(d), eb = Q(d, '.extra-box'), ex = eb.hidden ? '' : Q(d, '.extra').value.trim(), pre = eb.dataset.mail, lib = libChoix(d), motif = d._.motif;
+  if (!hop){
+    const nomMed = Q(d, '.med').value.trim(), svc = Q(d, '.svc').value.trim(), parts = [];
+    parts.push(nomMed ? nomMed+(svc ? ' ('+svc+')' : '') : svc);
+    if (motif) parts.push(motif+(ex ? ' ('+pre+ex+')' : ''));
+    return parts.filter(Boolean).join(' – ');
+  }
+  if (t==='img') return lib+(ex ? ' ('+ex+')' : '');
+  if (t==='dia' || t==='reva' || t==='onco'){ const base = t==='dia' ? 'Dialyse' : t==='reva' ? 'Revalidation' : ONCO_NOM+(lib ? ' ('+lib+')' : ''); return base+(ex ? ' ('+EXTRA.duree.mail+ex+')' : ''); }
+  if (t==='inf') return 'Soins infirmiers'+(lib ? ' ('+lib+')' : '');
+  if (t==='urg') return 'Urgences'+(lib && lib!=='Autre…' ? ' – '+lib : '');
+  const parts = [], svc = Q(d, '.svc').value.trim(); if (svc) parts.push(svc);
+  const mi = medInfoD(d);
+  if (mi.type==='med') parts.push((mi.e.titre ? mi.e.titre+' ' : '')+mi.key); else if (mi.type==='libre') parts.push(mi.v); else if (Q(d, '.med-inc').checked) parts.push('Médecin inconnu');
+  if (motif) parts.push(motif+(ex ? ' ('+pre+ex+')' : ''));
+  return parts.join(' – ');
+}
+/* erreurs d'un rendez-vous : [{id,msg}] */
+function erreursRdv(d){
+  const E = [], k = d.dataset.k, id = s => 'r'+k+'-'+s, t = typeActif(d), hop = hopD(d), sd = src(d), ks = sd.dataset.k;
+  if (videD(d)) E.push({ id:'r'+ks+'-dest', msg:'Indiquez où va le résident.' });
+  else if (autreD(d) && sd===d && !Q(d, '.adr').value.trim()) E.push({ id:id('adr'), msg: Q(d, '.adr-inc').checked ? 'Indiquez au moins la localité.' : "Indiquez l'adresse complète (ou cochez « Je ne connais pas l'adresse »)." });
+  if (!videD(d)){
+    if (!Q(d, '.heure').value && t!=='urg') E.push({ id:id('heure'), msg:"Indiquez l'heure du rendez-vous." });
+    if (!autreD(d)){
+      if (hop && (t==='img' || t==='inf' || t==='onco') && !libChoix(d)) E.push({ id:id('choix'), msg:{ img:"Choisissez le type d'examen.", inf:'Choisissez le type de soins.', onco:'Choisissez le type de rendez-vous.' }[t] });
+      if (t==='consult'){
+        if (hop && !Q(d, '.med').value.trim() && !Q(d, '.med-inc').checked) E.push({ id:id('med'), msg:'Tapez le nom du médecin, ou cochez « Je ne connais pas le médecin ».' });
+        if (!d._.motif) E.push({ id:id('motifs'), msg:'Choisissez le motif.' });
+        const eb = Q(d, '.extra-box'); if (!eb.hidden && eb.dataset.req && !Q(d, '.extra').value.trim()) E.push({ id:id('extra'), msg:'Cette information est obligatoire pour ce motif.' });
+      }
+    }
+  }
+  return E;
 }
 
 /* ===================== FICHES RÉSIDENTS (cet appareil) ===================== */
@@ -803,6 +951,7 @@ function lireFiches(){
   return l.slice().sort((a,b) => (etoile(b)-etoile(a)) || (dernierUsage(b)-dernierUsage(a)));
 }
 const cleF = r => norm(r.nom+'|'+r.prenom);
+const rdvsDe = t => t ? (t.rdv || [{ dest:t.dest, spec:t.spec, adr:t.adr, adrinc:t.adrinc, type:t.type, choix:t.choix, choixTxt:t.choixTxt, motif:t.motif, med:t.med, medInc:t.medInc, svc:t.svc, extra:t.extra, heure:t.heure }]) : [];
 function majFiches(){
   const l = lireFiches(), q = norm($('#fq').value);
   $('#fiches-box').hidden = !l.length; $('#fq').hidden = l.length<=8;
@@ -810,12 +959,12 @@ function majFiches(){
   l.filter(r => !q || l.length<=8 || norm(r.nom+' '+r.prenom).includes(q)).forEach(r => {
     const d = document.createElement('div'); d.className = 'fiche';
     const b = document.createElement('button'); b.type = 'button'; b.className = 'nom';
-    const t = r.last; const sub = t ? '↻ '+(t.dest||'')+(t.heure ? ' · '+hh(t.heure) : '') : '';
+    const rs = rdvsDe(r.last), h = rs.map(x => x.heure).filter(Boolean).sort()[0], sub = rs.length ? '↻ '+rs.map(x => x.dest || 'même lieu').filter((v, i, a) => a.indexOf(v)===i).join(' + ')+(h ? ' · '+hh(h) : '')+(rs.length>1 ? ' ('+rs.length+' rdv)' : '') : '';
     b.innerHTML = esc(r.nom+' '+r.prenom)+(sub ? '<small>'+esc(sub)+'</small>' : '');
     b.addEventListener('click', () => appliquerFiche(r, true)); d.appendChild(b);
-    if (t){ const s = document.createElement('button'); s.type = 'button'; s.className = 'link'; s.textContent = 'personne seule'; s.style.fontSize = '.8em'; s.addEventListener('click', () => appliquerFiche(r, false)); d.appendChild(s); }
+    if (rs.length){ const s = document.createElement('button'); s.type = 'button'; s.className = 'link'; s.textContent = 'personne seule'; s.style.fontSize = '.8em'; s.addEventListener('click', () => appliquerFiche(r, false)); d.appendChild(s); }
     const e = document.createElement('button'); e.type = 'button'; e.className = 'ico'; e.textContent = etoile(r) ? '⭐' : '☆'; e.title = 'Habitué';
-    e.addEventListener('click', () => { majFiche(r, x => { x.fixe = !etoile(x); }); }); d.appendChild(e);
+    e.addEventListener('click', () => majFiche(r, x => { x.fixe = !etoile(x); })); d.appendChild(e);
     const x = document.createElement('button'); x.type = 'button'; x.className = 'ico'; x.textContent = '✕'; x.title = 'Retirer';
     x.addEventListener('click', () => { if (!confirm('Retirer '+r.nom+' '+r.prenom+' de la liste de cet appareil ?')) return; ecrire(K_RES, lire(K_RES, []).filter(y => cleF(y)!==cleF(r))); majFiches(); });
     d.appendChild(x);
@@ -831,45 +980,55 @@ function majFiches(){
 }
 const majFiche = (r, fn) => { ecrire(K_RES, lire(K_RES, []).map(x => { if (cleF(x)===cleF(r)) fn(x); return x; })); majFiches(); };
 $('#fq').addEventListener('input', majFiches);
-
-function snapMob(){
-  return { mob: radio('mob'), elec: $('#c-elec').checked, large: $('#c-large').checked, haute: $('#c-haute').checked, hcm: $('#haute-cm').value, poids: $('#c-poids').checked,
-    mautre: val('mob-autre'), rem: val('mob-rem'), oxy: radio('oxy'), seul: radio('seul'), accomp: $('#accomp').value, aqui: val('accomp-qui') };
+const CHAISE = ['c-norm','c-elec','c-large','c-haute','c-poids'];
+function snapMob(){ const o = { mob: radio('mob'), hcm: $('#haute-cm').value, mautre: val('mob-autre'), rem: val('mob-rem'), oxy: radio('oxy'), seul: radio('seul'), accomp: $('#accomp').value, aqui: val('accomp-qui') }; CHAISE.forEach(c => { o[c] = $('#'+c).checked; }); return o; }
+function snapRdv(d){
+  const o = { meme: meme(d), type: typeD(d), choix: d._.choix, choixTxt: Q(d, '.choix-txt').value, motif: d._.motif, med: Q(d, '.med').value, medInc: Q(d, '.med-inc').checked, svc: Q(d, '.svc').value, extra: Q(d, '.extra').value, heure: Q(d, '.heure').value };
+  if (!o.meme){ o.dest = Q(d, '.dest').value.trim(); o.spec = Q(d, '.spec').value; o.adr = Q(d, '.adr').value; o.adrinc = Q(d, '.adr-inc').checked; }
+  return o;
 }
-function snapTransport(){
-  return { dest: $('#dest').value.trim(), spec: val('spec'), adr: val('adr'), adrinc: $('#adr-inc').checked, type: type(), choix, choixTxt: val('choix-txt'), motif, med: val('med'), medInc: $('#med-inconnu').checked,
-    svc: val('svc'), extra: val('extra'), heure: $('#heure').value, trajet: radio('trajet'), depart: radio('depart'), dadr: val('depart-adr'), mat: val('materiel'), rem: val('remarques') };
+const snapTransport = () => ({ rdv: blocs().map(snapRdv), trajet: radio('trajet'), depart: radio('depart'), dadr: val('depart-adr'), mat: val('materiel'), rem: val('remarques') });
+function setRdv(d, o){
+  if (blocs().indexOf(d) > 0) clickIn(d, 'input[name="meme-'+d.dataset.k+'"][value="%"]', o.meme ? 'oui' : 'non');
+  if (!o.meme){ Q(d, '.dest').value = o.dest || ''; Q(d, '.spec').value = o.spec || ''; Q(d, '.adr').value = o.adr || ''; Q(d, '.adr-inc').checked = !!o.adrinc; }
+  majTout();
+  clickIn(d, 'input[name="type-'+d.dataset.k+'"][value="%"]', o.type || 'consult'); majTout();
+  if (o.choix){ d._.choix = o.choix; clickIn(d, '.choix input[value="%"]', o.choix); Q(d, '.choix-txt').value = o.choixTxt || ''; }
+  if (o.motif){ d._.motif = o.motif; clickIn(d, '.motifs input[value="%"]', o.motif); }
+  Q(d, '.med').value = o.med || ''; Q(d, '.med-inc').checked = !!o.medInc; Q(d, '.svc').value = o.svc || ''; majTout();
+  Q(d, '.extra').value = o.extra || ''; Q(d, '.heure').value = o.heure || '';
 }
-function setRadio(name, v){ const e = document.querySelector('input[name="'+name+'"][value="'+String(v).replace(/"/g,'\\"')+'"]'); if (e){ e.checked = true; } return !!e; }
+function appliquerTransport(t){
+  const rs = rdvsDe(t); while (blocs().length > 1) blocs()[blocs().length-1].remove();
+  rs.forEach((o, i) => { const d = i===0 ? blocs()[0] : addRdv(); if (d) setRdv(d, o); });
+  if (t.trajet) clickIn(document, 'input[name="trajet"][value="%"]', t.trajet); if (t.depart) clickIn(document, 'input[name="depart"][value="%"]', t.depart);
+  $('#depart-adr').value = t.dadr || ''; $('#materiel').value = t.mat || ''; $('#remarques').value = t.rem || '';
+}
 function appliquerFiche(r, avecTransport){
   $('#nom').value = r.nom; $('#prenom').value = r.prenom; $('#naiss').value = r.naiss || ''; $('#premier').checked = false;
   const m = r.mob || {};
-  if (m.mob) setRadio('mob', m.mob); $('#c-elec').checked = !!m.elec; $('#c-large').checked = !!m.large; $('#c-haute').checked = !!m.haute; $('#haute-cm').value = m.hcm || ''; $('#c-poids').checked = !!m.poids;
-  $('#mob-autre').value = m.mautre || ''; $('#mob-rem').value = m.rem || ''; setRadio('oxy', m.oxy || 'NON');
+  if (m.mob) clickIn(document, 'input[name="mob"][value="%"]', m.mob);
+  CHAISE.forEach(c => { $('#'+c).checked = !!m[c]; }); if (m.mob==='chaise' && !CHAISE.some(c => $('#'+c).checked)) $('#c-norm').checked = true;
+  $('#haute-cm').value = m.hcm || ''; $('#mob-autre').value = m.mautre || ''; $('#mob-rem').value = m.rem || ''; clickIn(document, 'input[name="oxy"][value="%"]', m.oxy || 'NON');
   $$('input[name="seul"]').forEach(x => { x.checked = !!m.seul && x.value===m.seul; }); $('#accomp').value = m.accomp || '0'; $('#accomp-qui').value = m.aqui || '';
-  if (avecTransport && r.last){
-    const t = r.last;
-    $('#dest').value = t.dest || ''; $('#spec').value = t.spec || ''; $('#adr').value = t.adr || ''; $('#adr-inc').checked = !!t.adrinc;
-    setRadio('type', t.type || 'consult'); majTout();
-    choix = t.choix || ''; if (choix){ const e = document.querySelector('#choix input[value="'+choix.replace(/"/g,'\\"')+'"]'); if (e) e.checked = true; }
-    $('#choix-txt').value = t.choixTxt || ''; motif = t.motif || ''; { const e = motif && document.querySelector('#motifs input[value="'+motif.replace(/"/g,'\\"')+'"]'); if (e) e.checked = true; }
-    $('#med').value = t.med || ''; $('#med-inconnu').checked = !!t.medInc; $('#svc').value = t.svc || ''; majTout(); $('#extra').value = t.extra || ''; $('#heure').value = t.heure || '';
-    if (t.trajet) setRadio('trajet', t.trajet); if (t.depart) setRadio('depart', t.depart); $('#depart-adr').value = t.dadr || ''; $('#materiel').value = t.mat || ''; $('#remarques').value = t.rem || '';
-  }
+  const refaire = avecTransport && rdvsDe(r.last).length;
+  if (refaire) appliquerTransport(r.last);
   majTout(); majPhrase();
-  toast(avecTransport && r.last ? 'Même demande que la dernière fois : choisissez la DATE, puis vérifiez.' : 'Résident rempli : complétez le transport.');
+  toast(refaire ? 'Même demande que la dernière fois : choisissez la DATE, puis vérifiez.' : 'Résident rempli : complétez le transport.');
   $('#s2').scrollIntoView({ behavior:'smooth', block:'start' });
 }
 function sauverFiche(){
   const nom = val('nom').toUpperCase(), prenom = val('prenom'); if (!nom || !prenom) return;
   const tous = lire(K_RES, []), ancien = tous.find(x => cleF(x)===cleF({ nom, prenom }));
   const u = ((ancien && (ancien.u||[ancien.t])) || []).concat(Date.now()).filter(x => x > Date.now()-365*JOUR).slice(-12);
-  const t = snapTransport(), r = { nom, prenom, naiss: val('naiss'), mob: snapMob(), t: Date.now(), u, last: t };
+  const r = { nom, prenom, naiss: val('naiss'), mob: snapMob(), t: Date.now(), u, last: snapTransport() };
   if (ancien && ancien.fixe!==undefined) r.fixe = ancien.fixe;
   let l = [r].concat(tous.filter(x => cleF(x)!==cleF(r)));
   while (l.length > 40){ const i = l.map((x,k) => k).reverse().find(k => !etoile(l[k])); l.splice(i===undefined ? l.length-1 : i, 1); }
   ecrire(K_RES, l);
-  if (estAutre()){ const lieux = lireLieux().filter(x => norm(x.nom)!==norm(t.dest)); lieux.unshift({ nom:t.dest, spec:t.spec, adresse:t.adr }); ecrire(K_LIEUX, lieux.slice(0, 40)); }
+  const lieux = lireLieux();
+  blocs().forEach(d => { if (autreD(d) && src(d)===d){ const s = snapRdv(d), i = lieux.findIndex(x => norm(x.nom)===norm(s.dest)); if (i>=0) lieux.splice(i, 1); lieux.unshift({ nom:s.dest, spec:s.spec, adresse:s.adr }); } });
+  ecrire(K_LIEUX, lieux.slice(0, 40));
 }
 
 /* ===================== DEMANDEUR ===================== */
@@ -880,26 +1039,32 @@ function initDem(){
     $('#dem-resume').hidden = false; $('#dem-champs').hidden = true; }
 }
 $('#dem-changer').addEventListener('click', () => { $('#dem-resume').hidden = true; $('#dem-champs').hidden = false; $('#dem-nom').focus(); });
+const demLigne = () => val('dem-nom')+(val('dem-fonction') ? ' ('+val('dem-fonction')+')' : '')+' - '+HOME.nom+' - '+val('dem-tel');
+function errDem(E){
+  if (!val('dem-nom')) E.push({ id:'dem-nom', msg:'Indiquez votre prénom.' });
+  if (!val('dem-tel')) E.push({ id:'dem-tel', msg:'Indiquez un numéro pour vous joindre.' }); else if (val('dem-tel').replace(/\D/g,'').length < 9) E.push({ id:'dem-tel', msg:'Ce numéro semble incomplet.' });
+}
 
 /* ===================== BIM ===================== */
 const vignOk = () => /^\d{3}\/\d{3}$/.test($('#vign').value);
 const etatBim = () => { if (!vignOk()) return ''; const v = $('#vign').value, n = (v[2]==='1'?1:0)+(v[6]==='1'?1:0); return n===2 ? 'bim' : n===0 ? 'non' : 'verif'; };
 function majBim(){
-  const e = etatBim(), box = $('#bim-res');
+  const e = etatBim();
   $('#bim-att').hidden = e==='non';
-  box.textContent = e==='bim' ? "→ BIM probable d'après la vignette." : e==='non' ? "→ Pas BIM d'après la vignette." : e==='verif' ? '⚠ Vérifiez la vignette : le 3e et le 6e chiffre devraient être identiques.' : '';
+  $('#bim-res').textContent = e==='bim' ? "→ BIM probable d'après la vignette." : e==='non' ? "→ Pas BIM d'après la vignette." : e==='verif' ? '⚠ Vérifiez la vignette : le 3e et le 6e chiffre devraient être identiques.' : '';
 }
 $('#vign').addEventListener('input', () => { const d = $('#vign').value.replace(/\D/g,'').slice(0,6); $('#vign').value = d.length>3 ? d.slice(0,3)+'/'+d.slice(3) : d; majBim(); });
 const texteBim = () => {
   const att = ' - ATTESTATION de la mutuelle à envoyer au plus vite (sans elle, pas de réduction BIM)', e = etatBim(), v = $('#vign').value;
   return e==='bim' ? 'BIM probable (vignette '+v+')'+att : e==='non' ? "Pas BIM d'après la vignette "+v : e==='verif' ? 'Statut BIM à vérifier - vignette '+v+att : 'Statut BIM à confirmer'+att;
 };
-$('#naiss').addEventListener('input', () => { const d = $('#naiss').value.replace(/\D/g,'').slice(0,8); $('#naiss').value = d.length>4 ? d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4) : d.length>2 ? d.slice(0,2)+'/'+d.slice(2) : d; });
 
 /* ===================== RÉPÉTITION ===================== */
-const recKind = () => { const t = typeActif(); return curHop() && (t==='dia' || t==='onco' || t==='reva') ? t : ''; };
+function recInfo(){ for (const d of blocs()){ const t = typeActif(d); if (hopD(d) && (t==='dia' || t==='onco' || t==='reva')) return { kind:t, div:d }; } return { kind:'', div:null }; }
+const recKind = () => recInfo().kind;
 const samediOk = () => recKind()==='dia' || recKind()==='onco';
 const recJours = () => $$('#rec-jours input').filter(c => c.checked).map(c => Number(c.value));
+const recHeure = () => { const i = recInfo(); return i.div ? Q(i.div, '.heure').value : ''; };
 function construireJours(){
   const b = $('#rec-jours'); if (b.children.length) return;
   [1,2,3,4,5,6].forEach(n => { const l = document.createElement('label'); l.className = 'tile sm'; l.dataset.j = n; l.innerHTML = '<input type="checkbox" value="'+n+'"><span>'+JOURS_ABR[n]+'.</span>'; l.querySelector('input').addEventListener('change', () => { majRec(); majPhrase(); }); b.appendChild(l); });
@@ -935,7 +1100,7 @@ function majRec(){
 const ferNote = l => { const f = l.filter(i => ferie(i)); return f.length ? '\nJour(s) férié(s) dans la série : '+f.map(i => libDate(i)+' ('+ferie(i)+')').join(', ')+' - à confirmer' : ''; };
 function texteRec(){
   const l = recDates(); if (!l.length) return '';
-  const k = recKind(), fin = fmtShort(l[l.length-1]), h = $('#heure').value;
+  const k = recKind(), fin = fmtShort(l[l.length-1]), h = recHeure();
   if (k==='dia'){
     const j = recJours(), qui = j.length>=5 && !j.includes(6) ? 'tous les jours ouvrables' : j.map(n => JOURS_ABR[n]).join(' - ');
     const rythme = { 1:'chaque semaine', 2:'toutes les 2 semaines', 3:'toutes les 3 semaines' }[$('#rec-rythme').value];
@@ -944,99 +1109,48 @@ function texteRec(){
   return 'RÉPÉTITION (heure par date) :\n'+l.map(i => libDate(i)+' : '+hh(h)).join('\n')+ferNote(l);
 }
 
-/* ===================== TEXTE DU RENDEZ-VOUS ===================== */
-function nomLieu(){ const h = curHop() || curSimple() || curLieu(); return h ? h.nom : $('#dest').value.trim(); }
-function exTxt(){ const e = val('extra'), m = $('#extra-box').dataset.mail; return e && !$('#extra-box').hidden ? e : ''; }
-function rdvTexte(){
-  if (estAutre()) return nomLieu()+(val('spec') ? ' ('+val('spec')+')' : '');
-  const t = typeActif(), hop = curHop(), ex = exTxt(), pre = $('#extra-box').dataset.mail;
-  const lib = choix==='Autre…' ? val('choix-txt') : choix;
-  if (!hop){
-    const parts = [], nomMed = val('med'), svc = val('svc');
-    parts.push(nomMed ? nomMed+(svc ? ' ('+svc+')' : '') : svc);
-    if (motif) parts.push(motif+(ex ? ' ('+pre+ex+')' : ''));
-    return parts.filter(Boolean).join(' – ');
-  }
-  if (t==='img') return lib+(ex ? ' ('+ex+')' : '');
-  if (t==='dia' || t==='reva' || t==='onco'){ const base = t==='dia' ? 'Dialyse' : t==='reva' ? 'Revalidation' : ONCO_NOM+(lib ? ' ('+lib+')' : ''); return base+(ex ? ' ('+EXTRA.duree.mail+ex+')' : ''); }
-  if (t==='inf') return 'Soins infirmiers'+(lib ? ' ('+lib+')' : '');
-  if (t==='urg') return 'Urgences'+(lib && lib!=='Autre…' ? ' – '+lib : '');
-  const parts = [], svc = val('svc'); if (svc) parts.push(svc);
-  const mi = medInfo();
-  if (mi.type==='med') parts.push((mi.e.titre ? mi.e.titre+' ' : '')+mi.key); else if (mi.type==='libre') parts.push(mi.v); else if ($('#med-inconnu').checked) parts.push('Médecin inconnu');
-  if (motif) parts.push(motif+(ex ? ' ('+pre+ex+')' : ''));
-  return parts.join(' – ');
-}
-
-/* ===================== VALIDATION ===================== */
+/* ===================== VALIDATION / MAIL : NOUVELLE DEMANDE ===================== */
 let errors = [];
-const err = (id, msg) => errors.push({ id, msg });
 function validate(){
-  errors = [];
-  if (!val('nom')) err('nom', 'Indiquez le NOM du résident.');
-  if (!val('prenom')) err('prenom', 'Indiquez le prénom du résident.');
-  if (!val('naiss')) err('naiss', "Indiquez la date de naissance (elle figure sur la carte d'identité du résident).");
-  else if (!validBirth(val('naiss'))) err('naiss', 'Date incorrecte. Format attendu : JJ/MM/AAAA, par exemple 05/03/1938.');
-  if ($('#premier').checked && $('#vign').value && !vignOk()) err('vign', 'Recopiez les 6 chiffres de la vignette (ex. 110/110), ou laissez le champ vide.');
+  const E = errors = [];
+  if (!val('nom')) E.push({ id:'nom', msg:'Indiquez le NOM du résident.' });
+  if (!val('prenom')) E.push({ id:'prenom', msg:'Indiquez le prénom du résident.' });
+  if (!val('naiss')) E.push({ id:'naiss', msg:"Indiquez la date de naissance (elle figure sur la carte d'identité du résident)." });
+  else if (!validBirth(val('naiss'))) E.push({ id:'naiss', msg:'Date incorrecte. Format attendu : JJ/MM/AAAA, par exemple 05/03/1938.' });
+  if ($('#premier').checked && $('#vign').value && !vignOk()) E.push({ id:'vign', msg:'Recopiez les 6 chiffres de la vignette (ex. 110/110), ou laissez le champ vide.' });
   const mob = radio('mob');
-  if (!mob) err('mob', 'Choisissez comment le résident se déplace.');
-  else if (mob==='autre' && !val('mob-autre')) err('mob-autre', 'Précisez la mobilité.');
-  else if (mob==='chaise' && $('#c-haute').checked){ const v = Number($('#haute-cm').value); if ($('#haute-cm').value==='' || !(v>=60 && v<=200)) err('haute-cm', 'Indiquez la hauteur en cm (entre 60 et 200).'); }
+  if (!mob) E.push({ id:'mob', msg:'Choisissez comment le résident se déplace.' });
+  else if (mob==='autre' && !val('mob-autre')) E.push({ id:'mob-autre', msg:'Précisez la mobilité.' });
+  else if (mob==='chaise' && $('#c-haute').checked){ const v = Number($('#haute-cm').value); if ($('#haute-cm').value==='' || !(v>=60 && v<=200)) E.push({ id:'haute-cm', msg:'Indiquez la hauteur en cm (entre 60 et 200).' }); }
   const date = $('#date').value, k = recKind();
-  if (!date) err('date', 'Choisissez la date du transport.');
+  if (!date) E.push({ id:'date', msg:'Choisissez la date du transport.' });
   else {
     const w = dateDe(date).getDay();
-    if (w===0 || (w===6 && !samediOk())) err('date', samediOk() ? 'Pas de transport le dimanche.' : "Pas de transport le week-end (samedi possible pour la dialyse et l'oncologie).");
-    else if (ferie(date) && k!=='dia') err('date', 'Jour férié ('+ferie(date)+') : choisissez un autre jour, ou téléphonez au '+CONFIG.tel+' ('+CONFIG.horaires+').');
-    else if (date < MIN) err('date', 'Délai trop court : au plus tôt le '+fmtLong(MIN)+'. Plus tôt, téléphonez au '+CONFIG.tel+' ('+CONFIG.horaires+').');
+    if (w===0 || (w===6 && !samediOk())) E.push({ id:'date', msg: samediOk() ? 'Pas de transport le dimanche.' : "Pas de transport le week-end (samedi possible pour la dialyse et l'oncologie)." });
+    else if (ferie(date) && k!=='dia') E.push({ id:'date', msg:'Jour férié ('+ferie(date)+') : choisissez un autre jour, ou téléphonez au '+CONFIG.tel+' ('+CONFIG.horaires+').' });
+    else if (date < MIN) E.push({ id:'date', msg:'Délai trop court : au plus tôt le '+fmtLong(MIN)+'. Plus tôt, téléphonez au '+CONFIG.tel+' ('+CONFIG.horaires+').' });
   }
-  if (destVide()) err('dest', 'Indiquez où va le résident.');
-  const hop = curHop(), t = typeActif();
-  if (estAutre()){ if (!val('adr')) err('adr', $('#adr-inc').checked ? 'Indiquez au moins la localité.' : "Indiquez l'adresse complète (ou cochez « Je ne connais pas l'adresse »)."); }
-  if (!destVide()){
-    if (!$('#heure').value && t!=='urg') err('heure', "Indiquez l'heure du rendez-vous.");
-    if (!estAutre()){
-      const lib = choix==='Autre…' ? val('choix-txt') : choix;
-      if (hop && (t==='img' || t==='inf' || t==='onco') && !lib) err('choix-box', { img:"Choisissez le type d'examen.", inf:'Choisissez le type de soins.', onco:'Choisissez le type de rendez-vous.' }[t]);
-      if (t==='consult'){
-        if (hop && !val('med') && !$('#med-inconnu').checked) err('med', 'Tapez le nom du médecin, ou cochez « Je ne connais pas le médecin ».');
-        if (!motif) err('motifs', 'Choisissez le motif.');
-        if ($('#extra-box').dataset.req && !val('extra')) err('extra', 'Cette information est obligatoire pour ce motif.');
-      }
-    }
-  }
+  blocs().forEach(d => erreursRdv(d).forEach(e => E.push(e)));
+  const vus = {}; blocs().forEach(d => { const h = Q(d, '.heure').value; if (!h || videD(d)) return; const key = norm(nomLieu(d))+'|'+h+'|'+rdvTexte(d); if (vus[key]) E.push({ id:'r'+d.dataset.k+'-heure', msg:'Ce rendez-vous est identique à un autre.' }); vus[key] = 1; });
   if (k && $('#c-rec').checked){
     const j = recJours(), fin = $('#rec-fin').value;
-    if (!j.length) err('rec-jours', 'Cochez au moins un jour.');
-    else if (date && !j.includes(dateDe(date).getDay())) err('rec-jours', 'La première date doit tomber un des jours cochés.');
-    if (!fin) err('rec-fin', 'Indiquez la date de fin.');
-    else if (date && fin <= date) err('rec-fin', 'La date de fin doit être après la première date.');
+    if (!j.length) E.push({ id:'rec-jours', msg:'Cochez au moins un jour.' });
+    else if (date && !j.includes(dateDe(date).getDay())) E.push({ id:'rec-jours', msg:'La première date doit tomber un des jours cochés.' });
+    if (!fin) E.push({ id:'rec-fin', msg:'Indiquez la date de fin.' });
+    else if (date && fin <= date) E.push({ id:'rec-fin', msg:'La date de fin doit être après la première date.' });
     else if (date){ const lim = dateDe(date); if (k==='dia') lim.setMonth(lim.getMonth()+3); else lim.setDate(lim.getDate()+14);
-      if (dateDe(fin) > lim) err('rec-fin', 'Au-delà de '+(k==='dia' ? '3 mois' : '2 semaines')+', téléphonez au '+CONFIG.tel+' ('+CONFIG.horaires+').'); }
+      if (dateDe(fin) > lim) E.push({ id:'rec-fin', msg:'Au-delà de '+(k==='dia' ? '3 mois' : '2 semaines')+', téléphonez au '+CONFIG.tel+' ('+CONFIG.horaires+').' }); }
   }
-  if (radio('depart')==='autre' && !val('depart-adr')) err('depart-adr', "Indiquez l'adresse de prise en charge.");
-  if (!val('dem-nom')) err('dem-nom', 'Indiquez votre prénom.');
-  if (!val('dem-tel')) err('dem-tel', 'Indiquez un numéro pour vous joindre.'); else if (val('dem-tel').replace(/\D/g,'').length < 9) err('dem-tel', 'Ce numéro semble incomplet.');
-  return !errors.length;
+  if (radio('depart')==='autre' && !val('depart-adr')) E.push({ id:'depart-adr', msg:"Indiquez l'adresse de prise en charge." });
+  errDem(E);
+  return !E.length;
 }
-function montrerErreurs(){
-  $$('.bad').forEach(e => e.classList.remove('bad')); $$('.msg.e').forEach(e => e.remove());
-  const box = $('#errs'); box.hidden = false; box.innerHTML = '<b>À corriger :</b><br>'+errors.map(e => '• <a href="#" data-id="'+e.id+'">'+esc(e.msg)+'</a>').join('<br>');
-  errors.forEach(e => { const el = $('#'+e.id); if (!el) return; el.classList.add('bad'); const m = document.createElement('div'); m.className = 'msg e'; m.textContent = e.msg; (el.closest('.rel') || el).insertAdjacentElement('afterend', m); });
-  if ($('#dem-champs').hidden && errors.some(e => e.id.startsWith('dem-'))){ $('#dem-resume').hidden = true; $('#dem-champs').hidden = false; }
-  aller(errors[0].id);
-}
-function aller(id){ const el = $('#'+id); if (!el) return; el.scrollIntoView({ behavior:'smooth', block:'center' }); setTimeout(() => { try { const ae = document.activeElement; if (!ae || ae===document.body || ae.tagName==='BUTTON' || ae.tagName==='A') el.focus({ preventScroll:true }); } catch(e){} }, 300); }
-$('#errs').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); aller(a.dataset.id); });
-function effacerErr(e){ const t = e.target; if (t.classList) t.classList.remove('bad'); const m = t.closest('.rel') ? t.closest('.rel').nextElementSibling : t.nextElementSibling; if (m && m.classList.contains('e')) m.remove(); if (!$$('.msg.e').length) $('#errs').hidden = true; }
-
-/* ===================== MAIL ===================== */
+const simple = t => t.replace(/ – /g,' - ').replace(/–/g,'-').replace(/→/g,'->').replace(/⚠/g,'(!)');
 function build(){
   const nom = val('nom').toUpperCase(), prenom = val('prenom'), date = $('#date').value, mob = radio('mob');
-  const L = [], T = t => { L.push(''); L.push(t); }, nouveau = $('#premier').checked, autre = estAutre();
-  const b = [];
+  const L = [], T = t => { L.push(''); L.push(t); }, nouveau = $('#premier').checked, b = [];
   if (mob==='valide') b.push(MOB_LBL.valide); if (mob==='devant') b.push(MOB_LBL.devant);
-  if (mob==='chaise'){ b.push('Chaise roulante'); if ($('#c-elec').checked) b.push('chaise électrique'); if ($('#c-large').checked) b.push('chaise large'); if ($('#c-haute').checked) b.push('chaise haute '+$('#haute-cm').value+' cm'); if ($('#c-poids').checked) b.push('plus de 100 kg'); }
+  if (mob==='chaise'){ b.push('Chaise roulante'); if ($('#c-norm').checked) b.push('chaise normale'); if ($('#c-elec').checked) b.push('chaise électrique'); if ($('#c-large').checked) b.push('chaise large'); if ($('#c-haute').checked) b.push('chaise haute '+$('#haute-cm').value+' cm'); if ($('#c-poids').checked) b.push('plus de 100 kg'); }
   if (mob==='deamb') b.push(MOB_LBL.deamb); if (mob==='beq') b.push(MOB_LBL.beq); if (mob==='autre') b.push('Autre : '+val('mob-autre'));
   if (radio('oxy')==='OUI') b.push('OXYGÈNE portatif');
   L.push('DEMANDE DE TRANSPORT NON URGENT');
@@ -1052,39 +1166,196 @@ function build(){
   const jour = fmtLong(date); L.push(jour.charAt(0).toUpperCase()+jour.slice(1)+' - '+radio('trajet'));
   const rec = texteRec(); if (rec) L.push(rec);
   if (radio('depart')==='autre') L.push('Départ : '+val('depart-adr'));
-  const h = $('#heure').value, texte = rdvTexte();
-  if (autre) L.push(hh(h)+' : '+texte+' - '+val('adr')+($('#adr-inc').checked ? ' (ADRESSE A COMPLETER PAR LA CROIX-ROUGE)' : ''));
-  else { L.push(nomLieu()); L.push((h ? hh(h) : 'Dès que possible')+' : '+texte); }
+  const items = blocs().map(d => { const sd = src(d); return { h: Q(d, '.heure').value, texte: rdvTexte(d), lieu: nomLieu(d), autre: autreD(d), adr: Q(sd, '.adr').value.trim(), inc: Q(sd, '.adr-inc').checked }; });
+  items.sort((a, b) => a.h.localeCompare(b.h));
+  let dernier = null;
+  items.forEach(it => {
+    if (it.autre){ L.push(hh(it.h)+' : '+it.texte+' - '+it.adr+(it.inc ? ' (ADRESSE A COMPLETER PAR LA CROIX-ROUGE)' : '')); dernier = null; return; }
+    if (norm(it.lieu)!==dernier){ L.push(it.lieu); dernier = norm(it.lieu); }
+    L.push((it.h ? hh(it.h) : 'Dès que possible')+' : '+it.texte);
+  });
   if (val('materiel') || val('remarques')){ T('INFORMATIONS'); if (val('materiel')) L.push('Matériel : '+val('materiel')); if (val('remarques')) L.push(val('remarques')); }
   if (nouveau){
     T('FACTURATION (nouveau résident)'); const F = t => L.push('     '+t);
-    F(texteBim());
-    if (val('fac-info')) F(val('fac-info')); else F('Informations de facturation : à communiquer par la maison de repos');
+    F(texteBim()); if (val('fac-info')) F(val('fac-info')); else F('Informations de facturation : à communiquer par la maison de repos');
   }
-  T('DEMANDÉ PAR');
-  L.push(val('dem-nom')+(val('dem-fonction') ? ' ('+val('dem-fonction')+')' : '')+' - '+HOME.nom+' - '+val('dem-tel'));
-  const simple = t => t.replace(/ – /g,' - ').replace(/–/g,'-').replace(/→/g,'->').replace(/⚠/g,'(!)');
+  T('DEMANDÉ PAR'); L.push(demLigne());
   return { subject: simple((manque.length ? '[À COMPLÉTER] ' : '')+'Demande de transport – '+nom+' '+prenom+' – '+fmtShort(date)+' – '+HOME.nom), body: simple(L.join('\n')) };
 }
+const MOB_LBL = { valide:'Valide (marche seul)', devant:"Chaise roulante - peut s'asseoir devant", deamb:'Déambulateur', beq:'Béquilles / canne' };
 
-/* ===================== PHRASE DU BAS ===================== */
-function majPhrase(){
-  const p = [], v = (txt, vide) => txt ? '<b>'+esc(txt)+'</b>' : '<span class="vide">'+vide+'</span>';
-  const nom = (val('prenom')+' '+val('nom').toUpperCase()).trim(), d = $('#date').value;
-  p.push('Transport pour '+v(nom, 'le résident'));
-  p.push('le '+v(d ? fmtLong(d) : '', 'date'));
-  p.push('à '+v($('#heure').value ? hh($('#heure').value) : '', 'heure'));
-  p.push('vers '+v(destVide() ? '' : nomLieu(), 'destination'));
-  $('#phrase').innerHTML = p.join(' ');
+/* ===================== 10 DERNIÈRES DEMANDES ===================== */
+const lireLog = () => lire(K_LOG, []);
+function logDemande(){
+  const items = blocs().map(d => ({ h: Q(d, '.heure').value, lieu: nomLieu(d) })).sort((a, b) => a.h.localeCompare(b.h));
+  const e = { nom: val('nom').toUpperCase(), prenom: val('prenom'), naiss: val('naiss'), date: $('#date').value, heure: items[0].h, dest: items.map(x => x.lieu).filter((v, i, a) => a.indexOf(v)===i).join(' + '), rec: !!recDates().length, t: Date.now() };
+  ecrire(K_LOG, [e].concat(lireLog().filter(x => !(cleF(x)===cleF(e) && x.date===e.date))).slice(0, 30));
+}
+function majRecents(){
+  [['mo','#mo-recents'], ['an','#an-recents']].forEach(([p, sel]) => {
+    const l = lireLog().filter(x => x.date >= TODAY).slice(0, 10), box = $(sel+'-btns'); box.innerHTML = ''; $(sel).hidden = !l.length;
+    l.forEach(r => {
+      const b = document.createElement('button'); b.type = 'button';
+      b.innerHTML = esc(r.nom+' '+r.prenom)+'<small>'+esc(libDate(r.date)+(r.heure ? ' · '+hh(r.heure) : '')+(r.dest ? ' · '+r.dest : '')+(r.rec ? ' · série' : ''))+'</small>';
+      b.addEventListener('click', () => {
+        $('#'+p+'-nom').value = r.nom; $('#'+p+'-prenom').value = r.prenom; $('#'+p+'-naiss').value = r.naiss || ''; $('#'+p+'-date').value = r.date; $('#'+p+'-dest').value = r.dest || '';
+        if (p==='an' && r.heure) $('#an-heure').value = r.heure;
+        if (r.rec) $('#'+p+'-serie').value = 'date';
+        majAlertes(); majPhrase(); toast('Demande reprise : '+(p==='an' ? 'indiquez la raison.' : 'cochez ce qui change.'));
+        (p==='an' ? $('#an-raisons') : $('#mo-quoi')).scrollIntoView({ behavior:'smooth', block:'center' });
+      });
+      box.appendChild(b);
+    });
+  });
+}
+const retirerLog = (nom, prenom, date) => ecrire(K_LOG, lireLog().filter(x => !(cleF(x)===cleF({ nom:nom.toUpperCase(), prenom }) && x.date===date)));
+const SERIE = { date:'seulement cette date', suite:'cette date et toutes les suivantes', tout:'toute la série' };
+function majAlertes(){
+  [['an', ['#an-date'], 'Annulation'], ['mo', ['#mo-date', '#mo-ndate'], 'Modification']].forEach(([p, ds, q]) => {
+    const box = $('#'+p+'-tardif'), d = ds.map(x => $(x).value).filter(Boolean).sort()[0] || '';
+    if (!estTardif(d)){ box.hidden = true; return; }
+    box.hidden = false;
+    box.innerHTML = receptionOuverte() ? '⚠ <b>'+q+' de dernière minute</b> : le mail risque de ne pas être lu à temps.<br>Téléphonez aussi au <b>'+esc(CONFIG.tel)+'</b> ('+esc(CONFIG.horaires)+').'
+      : 'ℹ <b>'+q+' de dernière minute.</b> La réception est fermée en ce moment (ouverte '+esc(CONFIG.horaires)+') : envoyez simplement le mail, il sera traité à la réouverture.';
+  });
 }
 
-/* ===================== ÉVÉNEMENTS ===================== */
-document.addEventListener('input', e => { effacerErr(e); majPhrase(); });
-document.addEventListener('change', e => {
-  effacerErr(e);
-  if (e.target.name==='type'){ choix = ''; motif = ''; $$('#motifs input').forEach(x => x.checked = false); }
-  majTout(); majPhrase();
-});
+/* --- annulation --- */
+const RAISON_LISTE = ["Rendez-vous annulé ou reporté par l'hôpital", 'Résident hospitalisé', 'État de santé du résident', 'Transport assuré par la famille'];
+let raison = '';
+pastilles($('#an-raisons'), RAISON_LISTE, '', x => { raison = x; $('#an-raison-autre').hidden = x!=='Autre…'; majPhrase(); }, true);
+suggest($('#an-dest'), listeDest); suggest($('#mo-dest'), listeDest); suggest($('#mo-ndest'), listeDest);
+function validateAnnul(){
+  const E = errors = [];
+  if (!val('an-nom')) E.push({ id:'an-nom', msg:'Indiquez le NOM du résident.' });
+  if (!val('an-prenom')) E.push({ id:'an-prenom', msg:'Indiquez le prénom du résident.' });
+  if (!val('an-naiss')) E.push({ id:'an-naiss', msg:'Indiquez la date de naissance.' }); else if (!validBirth(val('an-naiss'))) E.push({ id:'an-naiss', msg:'Date incorrecte. Format attendu : JJ/MM/AAAA.' });
+  const d = $('#an-date').value;
+  if (!d) E.push({ id:'an-date', msg:'Indiquez la date du transport à annuler.' }); else if (d < TODAY) E.push({ id:'an-date', msg:'Cette date est déjà passée.' });
+  const r = raison==='Autre…' ? val('an-raison-txt') : raison;
+  if (!r) E.push({ id: raison==='Autre…' ? 'an-raison-txt' : 'an-raisons', msg:"Indiquez la raison de l'annulation." });
+  errDem(E); return !E.length;
+}
+function buildAnnul(){
+  const nom = val('an-nom').toUpperCase(), prenom = val('an-prenom'), d = $('#an-date').value, L = [];
+  L.push("ANNULATION D'UNE DEMANDE DE TRANSPORT");
+  if (estTardif(d)){ L.push(''); L.push('⚠ ANNULATION TARDIVE – transport prévu le '+fmtLong(d)); }
+  L.push(''); L.push('TRANSPORT À ANNULER');
+  L.push('Bénéficiaire : '+nom+' '+prenom+' (né(e) le '+val('an-naiss')+')');
+  L.push('Date du transport : '+fmtLong(d));
+  if (val('an-serie')) L.push('Série : annuler '+SERIE[val('an-serie')]);
+  if ($('#an-heure').value) L.push('Heure du rendez-vous : '+hh($('#an-heure').value));
+  if (val('an-dest')) L.push('Destination : '+val('an-dest'));
+  L.push('Raison : '+(raison==='Autre…' ? val('an-raison-txt') : raison));
+  L.push(''); L.push('DEMANDÉ PAR'); L.push(demLigne());
+  return { subject: simple('Annulation de transport – '+nom+' '+prenom+' – '+fmtShort(d)+' – '+HOME.nom), body: simple(L.join('\n')) };
+}
+
+/* --- modification --- */
+let moSeq = 0;
+function addMoH(){
+  const box = $('#mo-heures'); if (box.children.length >= CONFIG.maxRdv) return;
+  const k = ++moSeq, div = document.createElement('div'); div.className = 'row'; div.style.marginTop = '8px';
+  div.innerHTML = '<div><label for="mh'+k+'o" style="margin-top:0">Ancienne heure</label><input type="time" class="hold" id="mh'+k+'o"></div><div><label for="mh'+k+'n" style="margin-top:0">Nouvelle heure</label><input type="time" class="hnew" id="mh'+k+'n"></div>';
+  box.appendChild(div); $('#mo-addh').hidden = box.children.length >= CONFIG.maxRdv;
+}
+$('#mo-addh').addEventListener('click', addMoH);
+$$('#form-modif .mq').forEach(cb => cb.addEventListener('change', () => {
+  const b = $('#'+cb.dataset.b); b.hidden = !cb.checked;
+  if (cb.checked && cb.dataset.b==='b-heure' && !$('#mo-heures').children.length) addMoH();
+  if (!cb.checked){ b.querySelectorAll('input,textarea').forEach(i => { i.value = ''; }); if (cb.dataset.b==='b-heure'){ $('#mo-heures').innerHTML = ''; $('#mo-addh').hidden = false; } }
+  majAlertes();
+}));
+const moCoche = b => $$('#form-modif .mq').some(c => c.dataset.b===b && c.checked);
+function validateModif(){
+  const E = errors = [];
+  if (!val('mo-nom')) E.push({ id:'mo-nom', msg:'Indiquez le NOM du résident.' });
+  if (!val('mo-prenom')) E.push({ id:'mo-prenom', msg:'Indiquez le prénom du résident.' });
+  if (!val('mo-naiss')) E.push({ id:'mo-naiss', msg:"Indiquez la date de naissance (elle figure sur la carte d'identité du résident)." }); else if (!validBirth(val('mo-naiss'))) E.push({ id:'mo-naiss', msg:'Date incorrecte. Format attendu : JJ/MM/AAAA.' });
+  const d = $('#mo-date').value, nd = $('#mo-ndate').value;
+  if (!d) E.push({ id:'mo-date', msg:'Indiquez la date du transport.' }); else if (d < TODAY) E.push({ id:'mo-date', msg:'Cette date est déjà passée.' });
+  if (!$$('#form-modif .mq').some(c => c.checked)) E.push({ id:'mo-quoi', msg:"Indiquez ce qui change : cochez au moins une case." });
+  if (moCoche('b-date')){
+    if (!nd) E.push({ id:'mo-ndate', msg:'Indiquez la nouvelle date.' });
+    else if (nd < TODAY) E.push({ id:'mo-ndate', msg:'Cette date est déjà passée.' });
+    else if (dateDe(nd).getDay()===0) E.push({ id:'mo-ndate', msg:'Pas de transport le dimanche.' });
+    else if (ferie(nd)) E.push({ id:'mo-ndate', msg:'Jour férié ('+ferie(nd)+') : téléphonez au '+CONFIG.tel+' ('+CONFIG.horaires+').' });
+    else if (nd===d) E.push({ id:'mo-ndate', msg:"La nouvelle date est identique à l'ancienne." });
+  }
+  if (moCoche('b-heure')){
+    let n = 0; const vues = [];
+    $$('#mo-heures .row').forEach(r => { const o = Q(r, '.hold'), nn = Q(r, '.hnew'); if (!o.value && !nn.value) return;
+      if (!o.value) E.push({ id:o.id, msg:"Indiquez l'heure prévue jusqu'ici." }); else if (vues.includes(o.value)) E.push({ id:o.id, msg:'Cette heure est déjà indiquée pour un autre rendez-vous.' });
+      if (!nn.value) E.push({ id:nn.id, msg:'Indiquez la nouvelle heure.' }); else if (o.value===nn.value) E.push({ id:nn.id, msg:"La nouvelle heure est identique à l'ancienne." });
+      if (o.value) vues.push(o.value); n++; });
+    if (!n) E.push({ id:'mo-heures', msg:"Indiquez l'ancienne et la nouvelle heure." });
+  }
+  if (moCoche('b-retour') && !$('#mo-hret').value) E.push({ id:'mo-hret', msg:'Indiquez la nouvelle heure de retour.' });
+  if (moCoche('b-dest') && !val('mo-ndest')) E.push({ id:'mo-ndest', msg:'Indiquez la nouvelle destination.' });
+  if (moCoche('b-besoins') && !val('mo-besoins')) E.push({ id:'mo-besoins', msg:'Précisez ce qui change.' });
+  if (moCoche('b-accomp') && !val('mo-accomp')) E.push({ id:'mo-accomp', msg:'Précisez les accompagnants.' });
+  if (moCoche('b-autre') && !val('mo-autre')) E.push({ id:'mo-autre', msg:'Précisez le changement.' });
+  errDem(E); return !E.length;
+}
+function buildModif(){
+  const nom = val('mo-nom').toUpperCase(), prenom = val('mo-prenom'), d = $('#mo-date').value, nd = $('#mo-ndate').value, L = [];
+  const proche = [d, nd].filter(Boolean).sort()[0] || '';
+  L.push("MODIFICATION D'UNE DEMANDE DE TRANSPORT");
+  if (estTardif(proche)){ L.push(''); L.push('⚠ MODIFICATION TARDIVE – transport le '+fmtLong(proche)); }
+  L.push(''); L.push('TRANSPORT CONCERNÉ');
+  L.push('Bénéficiaire : '+nom+' '+prenom+' (né(e) le '+val('mo-naiss')+')');
+  L.push('Date du transport prévue : '+fmtLong(d));
+  if (val('mo-serie')) L.push('Série : '+SERIE[val('mo-serie')]);
+  if (val('mo-dest')) L.push('Destination : '+val('mo-dest'));
+  L.push(''); L.push('CHANGEMENT');
+  if (nd) L.push('Date du transport : '+fmtLong(d)+' → '+fmtLong(nd));
+  $$('#mo-heures .row').map(r => [Q(r, '.hold').value, Q(r, '.hnew').value]).filter(([o, n]) => o && n).sort((a, b) => a[0].localeCompare(b[0])).forEach(([o, n]) => L.push('Heure du RV : '+hh(o)+' → '+hh(n)));
+  if ($('#mo-hret').value) L.push('Heure de retour : nouvelle heure '+hh($('#mo-hret').value));
+  if (val('mo-ndest')) L.push('Destination : '+val('mo-ndest'));
+  if (val('mo-besoins')) L.push('Besoins : '+val('mo-besoins'));
+  if (val('mo-accomp')) L.push('Accompagnants : '+val('mo-accomp'));
+  if (val('mo-autre')) L.push('Autre changement : '+val('mo-autre'));
+  L.push(''); L.push('DEMANDÉ PAR'); L.push(demLigne());
+  return { subject: simple('Modification de transport – '+nom+' '+prenom+' – '+fmtShort(d)+(nd ? ' → '+fmtShort(nd) : '')+' – '+HOME.nom), body: simple(L.join('\n')) };
+}
+
+/* ===================== PHRASE DU BAS / MODES ===================== */
+let mode = 'new';
+function majPhrase(){
+  const v = (txt, vide) => txt ? '<b>'+esc(txt)+'</b>' : '<span class="vide">'+vide+'</span>', p = [];
+  if (mode==='new'){
+    const nom = (val('prenom')+' '+val('nom').toUpperCase()).trim(), d = $('#date').value, l = blocs()[0];
+    p.push('Transport pour '+v(nom, 'le résident')); p.push('le '+v(d ? fmtLong(d) : '', 'date'));
+    p.push('à '+v(l && Q(l, '.heure').value ? hh(Q(l, '.heure').value) : '', 'heure')); p.push('vers '+v(l && !videD(l) ? nomLieu(l) : '', 'destination'));
+    if (blocs().length > 1) p.push('<b>+ '+(blocs().length-1)+' autre'+(blocs().length>2 ? 's' : '')+' rendez-vous</b>');
+  } else {
+    const q = mode==='annul' ? 'an' : 'mo', nom = ($('#'+q+'-prenom').value+' '+$('#'+q+'-nom').value.toUpperCase()).trim(), d = $('#'+q+'-date').value;
+    p.push((mode==='annul' ? 'Annulation' : 'Modification')+' pour '+v(nom, 'le résident')); p.push('le '+v(d ? fmtLong(d) : '', 'date du transport'));
+  }
+  $('#phrase').innerHTML = p.join(' ');
+  $('#btn-verif').textContent = mode==='new' ? '✔ Vérifier ma demande' : mode==='annul' ? "✔ Vérifier l'annulation" : '✔ Vérifier la modification';
+}
+function setMode(m){
+  mode = m; $$('#modes button').forEach(b => b.classList.toggle('on', b.dataset.m===m));
+  $('#form').hidden = m!=='new'; $('#form-annul').hidden = m!=='annul'; $('#form-modif').hidden = m!=='modif';
+  $('#bandeau').hidden = m!=='new'; $('#errs').hidden = true; $$('.bad').forEach(e => e.classList.remove('bad')); $$('.msg.e').forEach(e => e.remove());
+  if (m!=='new') majRecents(); majAlertes(); majPhrase(); window.scrollTo(0, 0);
+}
+$$('#modes button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
+
+/* ===================== ERREURS ===================== */
+function montrerErreurs(){
+  $$('.bad').forEach(e => e.classList.remove('bad')); $$('.msg.e').forEach(e => e.remove());
+  const box = $('#errs'); box.hidden = false; box.innerHTML = '<b>À corriger :</b><br>'+errors.map(e => '• <a href="#" data-id="'+e.id+'">'+esc(e.msg)+'</a>').join('<br>');
+  errors.forEach(e => { const el = $('#'+e.id); if (!el) return; el.classList.add('bad'); const m = document.createElement('div'); m.className = 'msg e'; m.textContent = e.msg; (el.closest('.rel') || el).insertAdjacentElement('afterend', m); });
+  if ($('#dem-champs').hidden && errors.some(e => e.id.startsWith('dem-'))){ $('#dem-resume').hidden = true; $('#dem-champs').hidden = false; }
+  aller(errors[0].id);
+}
+function aller(id){ const el = $('#'+id); if (!el) return; el.scrollIntoView({ behavior:'smooth', block:'center' }); setTimeout(() => { try { const ae = document.activeElement; if ((!ae || ae===document.body || ae.tagName==='BUTTON' || ae.tagName==='A') && el.focus) el.focus({ preventScroll:true }); } catch(e){} }, 300); }
+$('#errs').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); aller(a.dataset.id); });
+function effacerErr(e){ const t = e.target; if (t.classList) t.classList.remove('bad'); const m = t.closest && t.closest('.rel') ? t.closest('.rel').nextElementSibling : t.nextElementSibling; if (m && m.classList && m.classList.contains('e')) m.remove(); if (!$$('.msg.e').length) $('#errs').hidden = true; }
+
+/* ===================== DATE ===================== */
 function majDateMsg(){
   const d = $('#date').value, m = $('#date-msg'); m.hidden = true; if (!d) return;
   const w = dateDe(d).getDay();
@@ -1094,37 +1365,48 @@ function majDateMsg(){
   else return;
   m.hidden = false;
 }
-$('#date').addEventListener('change', majDateMsg);
-let current = null, envoye = false;
-$('#btn-verif').addEventListener('click', () => {
-  if (!validate()) return montrerErreurs();
-  $('#errs').hidden = true; current = build();
-  if (!$('#dem-champs').hidden || true) ecrire(K_DEM, { nom: val('dem-nom'), fonction: val('dem-fonction'), tel: val('dem-tel') });
-  $('#recap-sujet').textContent = current.subject; $('#recap-corps').textContent = current.body;
-  $('#form').hidden = true; $('#barre').hidden = true; $('#recap').hidden = false; $('#apres').hidden = true; window.scrollTo(0, 0);
+
+/* ===================== ÉVÉNEMENTS ===================== */
+document.addEventListener('input', e => { effacerErr(e); majPhrase(); });
+document.addEventListener('change', e => {
+  effacerErr(e);
+  if (e.target.name && e.target.name.startsWith('type-')){ const d = e.target.closest('.rdv'); d._.choix = ''; d._.motif = ''; $$('.motifs input', d).forEach(x => x.checked = false); }
+  majTout(); majAlertes(); majPhrase();
 });
-$('#btn-edit').addEventListener('click', () => { $('#recap').hidden = true; $('#form').hidden = false; $('#barre').hidden = false; window.scrollTo(0, 0); });
+let current = null, envoye = false, modeEnvoi = 'new';
+$('#btn-verif').addEventListener('click', () => {
+  const ok = mode==='new' ? validate() : mode==='annul' ? validateAnnul() : validateModif();
+  if (!ok) return montrerErreurs();
+  $('#errs').hidden = true; current = mode==='new' ? build() : mode==='annul' ? buildAnnul() : buildModif(); modeEnvoi = mode;
+  ecrire(K_DEM, { nom: val('dem-nom'), fonction: val('dem-fonction'), tel: val('dem-tel') });
+  $('#recap-t').textContent = { new:'✔ Votre demande est complète', modif:'✔ Votre modification est prête', annul:'✔ Votre annulation est prête' }[mode];
+  $('#recap-sujet').textContent = current.subject; $('#recap-corps').textContent = current.body;
+  ['#form', '#form-annul', '#form-modif', '#dem-zone', '#modes', '#aide'].forEach(s => { $(s).hidden = true; }); $('#barre').hidden = true; $('#recap').hidden = false; $('#apres').hidden = true; window.scrollTo(0, 0);
+});
+$('#btn-edit').addEventListener('click', () => { $('#recap').hidden = true; ['#dem-zone', '#modes', '#aide'].forEach(s => { $(s).hidden = false; }); $('#barre').hidden = false; setMode(mode); });
 $('#btn-mail').addEventListener('click', () => {
   try { navigator.clipboard.writeText(current.body).catch(() => {}); } catch(e){}
   const base = 'mailto:'+CONFIG.email+'?'+(HOME.cc ? 'cc='+HOME.cc.split(',').map(encodeURIComponent).join(',')+'&' : '')+'subject='+encodeURIComponent(current.subject)+'&body=';
   let url = base+encodeURIComponent(current.body.replace(/\n/g, '\r\n'));
   const long = url.length > CONFIG.mailMax;
   if (long) url = base+encodeURIComponent('>>> Cliquez ici puis appuyez sur Ctrl + V pour coller la demande <<<\r\n\r\n');
-  sauverFiche(); envoye = true;
-  window.location.href = url;
+  if (modeEnvoi==='new'){ sauverFiche(); logDemande(); }
+  else if (modeEnvoi==='annul') retirerLog(val('an-nom'), val('an-prenom'), $('#an-date').value);
+  else if (moCoche('b-date') && $('#mo-ndate').value){ const o = lireLog().find(x => cleF(x)===cleF({ nom:val('mo-nom').toUpperCase(), prenom:val('mo-prenom') }) && x.date===$('#mo-date').value); if (o){ retirerLog(o.nom, o.prenom, o.date); o.date = $('#mo-ndate').value; ecrire(K_LOG, [o].concat(lireLog())); } }
+  envoye = true; window.location.href = url;
   $('#apres-long').hidden = !long; $('#apres').hidden = false;
   setTimeout(() => $('#apres').scrollIntoView({ behavior:'smooth', block:'start' }), 300);
 });
 $('#btn-copy').addEventListener('click', () => { try { navigator.clipboard.writeText(current.body).then(() => toast('Texte copié.'), () => toast('Copie impossible : sélectionnez le texte.')); } catch(e){ toast('Copie impossible : sélectionnez le texte.'); } });
 $('#btn-nouvelle').addEventListener('click', () => location.reload());
-$('#effacer').addEventListener('click', () => { if (!confirm('Effacer TOUTES les données retenues sur cet appareil (résidents, lieux, prénom) ?\n\nCela ne change rien aux mails déjà envoyés.')) return; [K_RES, K_DEM, K_LIEUX].forEach(k => { try { localStorage.removeItem(k); } catch(e){} }); location.reload(); });
+$('#effacer').addEventListener('click', () => { if (!confirm('Effacer TOUTES les données retenues sur cet appareil (résidents, lieux, demandes récentes, prénom) ?\n\nCela ne change rien aux mails déjà envoyés.')) return; [K_RES, K_DEM, K_LIEUX, K_LOG].forEach(k => { try { localStorage.removeItem(k); } catch(e){} }); location.reload(); });
 $('#lien-complet').addEventListener('click', e => { e.preventDefault(); location.href = 'test.html'+location.search; });
 window.addEventListener('beforeunload', e => { if (!envoye && (val('nom') || val('prenom'))){ e.preventDefault(); e.returnValue = ''; } });
-
-/* la barre du bas se cache pendant la saisie (elle masquerait les listes et le clavier) */
+/* la barre du bas se cache pendant la saisie dans une liste (elle masquerait la liste et le clavier) */
 document.addEventListener('focusin', e => { if (e.target.closest && e.target.closest('.rel')) $('#barre').style.display = 'none'; });
 document.addEventListener('focusout', () => setTimeout(() => { if (!(document.activeElement && document.activeElement.closest && document.activeElement.closest('.rel'))) $('#barre').style.display = ''; }, 200));
-initDem(); majFiches(); majTout(); majPhrase();
+
+addRdv(); initDem(); majFiches(); majTout(); majPhrase();
 })();
 </script>
 </body>
