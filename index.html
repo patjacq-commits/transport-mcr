@@ -39,6 +39,13 @@ form.manque-on #f-fact .req{display:none}
 .f-type .coche span{display:flex;flex-direction:column;align-items:center;gap:2px}.f-type .coche small{display:block}
 #nav-card .btn-row{display:flex;gap:8px}#nav-card .btn{flex:1;width:auto}#nav-card #btn-prec{flex:0 0 38%}
 .f-type .type-lbl{grid-column:1/-1;font-weight:bold}
+.res-liste{max-height:15.5em;overflow:auto;margin:6px 0}
+.res-ligne{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:5px 0;border-bottom:1px solid var(--line)}
+.res-ligne .res-nom{flex:1 1 200px;text-align:left;border-radius:10px}
+.res-sub{display:block;font-size:.8em;color:var(--muted);font-weight:normal}
+.res-ico{background:none;border:0;font-size:1.25em;cursor:pointer;padding:4px 8px;line-height:1}
+.res-rappel{flex:1 1 100%;font-size:.88em;background:#fff8e1;border-radius:8px;padding:6px 8px}
+#res-q{width:100%;margin:6px 0;padding:8px;border:1px solid #cfd4da;border-radius:8px;font:inherit}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
 .chip{border:2px solid var(--ok);background:var(--ok-bg);border-radius:20px;padding:8px 14px;font:inherit;font-weight:bold;cursor:pointer}
 .chip:hover{filter:brightness(.96)}
@@ -292,7 +299,8 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
       <h2><span class="num">2</span>Le bénéficiaire et ses besoins</h2>
       <div id="recents" hidden>
         <span class="lbl" style="font-weight:bold">Résident déjà demandé ? Cliquez sur son nom :</span>
-        <div class="chips" id="recents-btns"></div>
+        <input type="search" id="res-q" placeholder="🔍 Chercher un résident…" maxlength="40" hidden>
+        <div class="res-liste" id="recents-btns"></div>
         <button type="button" class="link" id="recents-oublier" style="font-size:.9em">Oublier cette liste</button>
       </div>
       <div class="grid">
@@ -645,7 +653,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
 </main>
 
 <footer>
-  Aucune donnée sur les résidents n'est enregistrée par cette page : les informations restent sur votre ordinateur jusqu'à l'envoi du mail.<br>
+  Cette page n'envoie rien sur internet : le mail part depuis votre messagerie. Les résidents déjà demandés (nom, naissance, besoins, dernière demande) sont retenus <b>sur cet appareil seulement</b> : ne l'utilisez pas sur un ordinateur public. <button type="button" class="link" id="effacer-tout" style="font-size:1em">Effacer toutes les données de cet appareil</button><br>
   Questions : <span data-cfg="tel"></span> – <span data-cfg="horaires"></span><br>
   <span id="home-pied"></span>
 </footer>
@@ -2609,27 +2617,98 @@ document.addEventListener('input', majHab);
 /* résidents récents */
 const MOB_IDS = ['m-valide','m-devant','m-chaise','m-deamb','m-beq','m-autre','c-elec','c-large','c-haute','c-poids'];
 const snapMob = () => ({ c: MOB_IDS.filter(i => $('#'+i).checked), v: { 'haute-cm': $('#haute-cm').value, 'mob-autre': $('#mob-autre').value, 'mob-rem': $('#mob-rem').value, accomp: $('#accomp').value, 'accomp-qui': $('#accomp-qui').value }, oxy: radio('oxy'), seul: radio('seul') });
+/* --- dernière demande de transport d'un résident (pour « même demande ») --- */
+const VAL_RDV = ['heure','hret','med','svc','motif','extra','onco-autre'], CASES_TYPE = ['c-img','c-inf','c-urg','c-onco','c-dia','c-reva'];
+function snapTransport(){
+  const t = { dt: typeDest(), hop: hopIn.value, autre: autreIn.value, spec: specIn.value, adr: val('dest-adr'), adrinc: $('#adr-inc').checked,
+    hautre: $('#heure-autre').value, trajet: radio('trajet'), depart: radio('depart'), dadr: val('depart-adr'), mat: val('materiel'), rem: val('remarques'), rdv: [] };
+  Array.from(rdvBox.children).forEach(div => {
+    const o = { cases: CASES_TYPE.filter(c => div.querySelector('.'+c).checked), inc: div.querySelector('.c-inc').checked, radios: [] };
+    VAL_RDV.forEach(k => { const e = div.querySelector('.'+k); if (e) o[k] = e.value; });
+    div.querySelectorAll('input[type=radio]:checked').forEach(r => o.radios.push({ n: r.name.replace(/-\d+$/, ''), v: r.value }));
+    t.rdv.push(o);
+  });
+  return t;
+}
+const setV = (e, v) => { if (!e) return; e.value = v; fireChange(e); e.dispatchEvent(new Event('input', { bubbles:true })); };
+function appliquerTransport(t){
+  const dt = $('input[name="desttype"][value="'+t.dt+'"]'); if (dt){ dt.checked = true; fireChange(dt); }
+  if (t.dt==='autre'){ setV(autreIn, t.autre); setV(specIn, t.spec); setV($('#dest-adr'), t.adr); $('#adr-inc').checked = !!t.adrinc; fireChange($('#adr-inc')); setV($('#heure-autre'), t.hautre || ''); }
+  else setV(hopIn, t.hop);
+  while (rdvBox.children.length > Math.max(1, t.rdv.length)) rdvBox.lastElementChild.remove();
+  while (rdvBox.children.length < t.rdv.length) addRdv();
+  refreshRdv();
+  t.rdv.forEach((o, i) => {
+    const div = rdvBox.children[i]; if (!div) return;
+    CASES_TYPE.forEach(c => { const e = div.querySelector('.'+c); e.checked = o.cases.includes(c); if (e.checked) fireChange(e); });
+    o.radios.forEach(r => { const e = div.querySelector('input[type=radio][name^="'+r.n+'-"][value="'+String(r.v).replace(/"/g,'\\"')+'"]'); if (e){ e.checked = true; fireChange(e); } });
+    ['med','svc','motif','extra','onco-autre','hret','heure'].forEach(k => { if (o[k]) setV(div.querySelector('.'+k), o[k]); });
+    const inc = div.querySelector('.c-inc'); if (o.inc && inc){ inc.checked = true; fireChange(inc); }
+  });
+  [['trajet', t.trajet], ['depart', t.depart]].forEach(([n, v]) => { if (v){ const e = $('input[name="'+n+'"][value="'+v+'"]'); if (e){ e.checked = true; fireChange(e); } } });
+  setV($('#depart-adr'), t.dadr || ''); setV($('#materiel'), t.mat || ''); setV($('#remarques'), t.rem || '');
+}
+const JOUR = 24*3600*1000;
+const dernierUsage = r => Math.max.apply(null, (r.u || [r.t]).concat(r.vu || 0));
+const etoile = r => r.fixe===true || (r.fixe!==false && (r.u || [r.t]).filter(x => x > Date.now()-90*JOUR).length >= 3);
 function sauverResident(){
   if (!val('nom') || !val('prenom')) return;
-  const r = { nom: val('nom').toUpperCase(), prenom: val('prenom'), naiss: val('naiss'), mob: snapMob(), t: Date.now() };
-  const cle = x => norm(x.nom+'|'+x.prenom);
-  ecrire(CLE_RES, [r].concat(lire(CLE_RES, []).filter(x => cle(x)!==cle(r))).slice(0, 8));
+  const cle = x => norm(x.nom+'|'+x.prenom), nom = val('nom').toUpperCase();
+  const tous = lire(CLE_RES, []), ancien = tous.find(x => cle(x)===cle({ nom, prenom: val('prenom') }));
+  const u = ((ancien && (ancien.u || [ancien.t])) || []).concat(Date.now()).filter(x => x > Date.now()-365*JOUR).slice(-12);
+  const r = { nom, prenom: val('prenom'), naiss: val('naiss'), mob: snapMob(), t: Date.now(), u, last: snapTransport() };
+  if (ancien && ancien.fixe!==undefined) r.fixe = ancien.fixe;
+  let l = [r].concat(tous.filter(x => cle(x)!==cle(r)));
+  while (l.length > 40){ const i = l.map((x, k) => k).reverse().find(k => !etoile(l[k])); l.splice(i===undefined ? l.length-1 : i, 1); }
+  ecrire(CLE_RES, l);
 }
 function lireResidents(){
-  const limite = Date.now() - 180*24*3600*1000, l = lire(CLE_RES, []).filter(x => x.t > limite);
-  if (l.length !== lire(CLE_RES, []).length) ecrire(CLE_RES, l);
-  return l;
+  const tous = lire(CLE_RES, []), l = tous.filter(x => etoile(x) || dernierUsage(x) > Date.now()-180*JOUR);
+  if (l.length !== tous.length) ecrire(CLE_RES, l);
+  return l.slice().sort((a, b) => (etoile(b) - etoile(a)) || (dernierUsage(b) - dernierUsage(a)));
 }
 function majRecents(){
-  const l = lireResidents(), box = $('#recents-btns'); box.innerHTML = '';
+  const l = lireResidents(), box = $('#recents-btns'), q = norm($('#res-q').value);
+  box.innerHTML = '';
   $('#recents').hidden = !l.length;
-  l.forEach(r => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = r.nom+' '+r.prenom;
-    b.addEventListener('click', () => appliquerResident(r));
-    box.appendChild(b);
+  $('#res-q').hidden = l.length <= 8;
+  l.filter(r => !q || l.length<=8 || norm(r.nom+' '+r.prenom).includes(q)).forEach(r => {
+    const li = document.createElement('div'); li.className = 'res-ligne';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip res-nom';
+    b.appendChild(document.createTextNode(r.nom+' '+r.prenom));
+    if (r.last){
+      const h = (r.last.rdv && r.last.rdv.map(o => o.heure).filter(Boolean).sort()[0]) || r.last.hautre || '';
+      const sub = document.createElement('span'); sub.className = 'res-sub';
+      sub.textContent = '↻ même demande : '+((r.last.dt==='autre' ? r.last.autre : r.last.hop) || 'destination')+(h ? ' · '+h.replace(':','h') : '');
+      b.appendChild(sub);
+    }
+    b.addEventListener('click', () => appliquerResident(r, true));
+    li.appendChild(b);
+    if (r.last){ const s = document.createElement('button'); s.type = 'button'; s.className = 'link res-seul'; s.textContent = 'personne seule'; s.style.fontSize = '.85em'; s.addEventListener('click', () => appliquerResident(r, false)); li.appendChild(s); }
+    const e = document.createElement('button'); e.type = 'button'; e.className = 'res-ico res-etoile'; e.textContent = etoile(r) ? '⭐' : '☆';
+    e.title = etoile(r) ? 'Habitué : cliquez pour retirer l\'étoile' : 'Cliquez pour marquer comme habitué';
+    e.addEventListener('click', () => { majFiche(r, x => { x.fixe = !etoile(x); }); });
+    li.appendChild(e);
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'res-ico res-x'; x.textContent = '✕'; x.title = 'Retirer ce résident de la liste';
+    x.addEventListener('click', () => { if (!confirm('Retirer '+r.nom+' '+r.prenom+' de la liste de cet appareil ?\n\nCela ne change rien aux demandes déjà envoyées.')) return; ecrire(CLE_RES, lire(CLE_RES, []).filter(y => norm(y.nom+'|'+y.prenom)!==norm(r.nom+'|'+r.prenom))); majRecents(); });
+    li.appendChild(x);
+    if (etoile(r) && dernierUsage(r) < Date.now()-60*JOUR && !(r.vu > Date.now()-60*JOUR)){
+      const rp = document.createElement('div'); rp.className = 'res-rappel';
+      rp.appendChild(document.createTextNode('Plus de demande depuis 2 mois – toujours là ? '));
+      const g = document.createElement('button'); g.type = 'button'; g.className = 'link'; g.textContent = 'Garder'; g.addEventListener('click', () => majFiche(r, y => { y.vu = Date.now(); }));
+      const t = document.createElement('button'); t.type = 'button'; t.className = 'link'; t.textContent = 'Retirer'; t.addEventListener('click', () => x.click());
+      rp.appendChild(g); rp.appendChild(document.createTextNode(' · ')); rp.appendChild(t); li.appendChild(rp);
+    }
+    box.appendChild(li);
   });
 }
-function appliquerResident(r){
+function majFiche(r, fn){
+  const k = norm(r.nom+'|'+r.prenom);
+  ecrire(CLE_RES, lire(CLE_RES, []).map(x => { if (norm(x.nom+'|'+x.prenom)===k) fn(x); return x; }));
+  majRecents();
+}
+$('#res-q').addEventListener('input', majRecents);
+function appliquerResident(r, avecTransport){
   $('#nom').value = r.nom; $('#prenom').value = r.prenom; $('#naiss').value = r.naiss || '';
   $('input[name="premier"][value="Non"]').checked = true;
   MOB_IDS.forEach(i => { $('#'+i).checked = r.mob.c.includes(i); });
@@ -2638,10 +2717,17 @@ function appliquerResident(r){
   $$('input[name="seul"]').forEach(x => { x.checked = !!r.mob.seul && x.value===r.mob.seul; });
   ['nom','prenom','naiss','accomp'].concat(MOB_IDS.filter(i => $('#'+i).checked)).forEach(i => fireChange($('#'+i)));
   fireChange($('input[name="premier"][value="Non"]'));
-  toast('Résident rempli : vérifiez, puis cliquez sur « Suivant ».');
+  const refaire = avecTransport && r.last;
+  if (refaire){ try { appliquerTransport(r.last); } catch(e){ refaire && toast('Résident rempli (le transport n\'a pas pu être repris).'); } }
+  toast(refaire ? 'Même demande que la dernière fois : choisissez la DATE, puis vérifiez.' : 'Résident rempli : vérifiez, puis cliquez sur « Suivant ».');
   $('#nav-card').scrollIntoView({ behavior:'smooth', block:'end' });
 }
-$('#recents-oublier').addEventListener('click', () => { if (!confirm('Effacer la liste des résidents mémorisés sur cet ordinateur ?')) return; ecrire(CLE_RES, []); majRecents(); });
+$('#recents-oublier').addEventListener('click', () => { if (!confirm('Effacer la liste des résidents mémorisés sur cet appareil ?')) return; ecrire(CLE_RES, []); majRecents(); });
+$('#effacer-tout').addEventListener('click', () => {
+  if (!confirm('Effacer TOUTES les données retenues sur cet appareil ?\n\n(résidents, demandes récentes, lieux, rappels, prénom)\nCela ne change rien aux mails déjà envoyés.')) return;
+  [CLE_RES, CLE_DEM, CLE_DEMANDES, CLE_AC, CLE_LOCAUX].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
+  dirty = false; location.reload();
+});
 
 /* ====== Mes demandes récentes (modifier / annuler sans tout retaper) ====== */
 const CLE_DEMANDES = 'demandesRecentes-' + HOME.court;
