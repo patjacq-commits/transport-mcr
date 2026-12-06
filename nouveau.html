@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="fr-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demande de transport – nouveau modèle</title>
+<style>
+:root{--red:#c8102e;--red-d:#9b0c23;--ink:#1d1d1f;--muted:#5a5a62;--line:#d5d5db;--bg:#f2f3f5;--ok:#1e7a3a;--ok-bg:#e8f5ec;--warn:#fff4e0;--warn-b:#f0c27a;--err-bg:#fdecee}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:18px/1.45 Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg);padding-bottom:150px}
+header{background:var(--red);color:#fff;padding:14px 16px}
+header div{max-width:760px;margin:0 auto}
+header h1{margin:0;font-size:1.35em}
+header p{margin:2px 0 0;font-size:.9em;opacity:.95}
+.test{background:#e09b2d;color:#000;font-weight:bold;text-align:center;padding:7px 10px;font-size:.9em}
+main{max-width:760px;margin:0 auto;padding:14px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:1.1em;display:flex;gap:10px;align-items:center}
+h2 .n{background:var(--red);color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9em;flex:none}
+label,.lbl{display:block;font-weight:bold;margin:12px 0 4px}
+.hint{font-weight:normal;color:var(--muted);font-size:.85em}
+input[type=text],input[type=date],input[type=time],input[type=tel],input[type=number],input[type=search],select,textarea{width:100%;font:inherit;padding:11px;border:2px solid #b9bcc4;border-radius:10px;background:#fff}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #1a5fd0;outline-offset:1px}
+textarea{min-height:70px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.tile{position:relative}
+.tile input{position:absolute;opacity:0;pointer-events:none}
+.tile span{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;min-height:68px;padding:10px 8px;border:2px solid #b9bcc4;border-radius:12px;background:#fff;cursor:pointer;font-weight:bold}
+.tile small{font-weight:normal;color:var(--muted);font-size:.78em}
+.tile input:checked+span{border-color:var(--ok);background:var(--ok-bg)}
+.tile input:focus-visible+span{outline:3px solid #1a5fd0}
+.tile.sm span{min-height:46px;font-weight:normal}
+.tile.sm input:checked+span{font-weight:bold}
+.tile.oxy input:checked+span{border-color:var(--red);background:var(--err-bg);color:var(--red-d)}
+.fiches{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+.fiche{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line)}
+.fiche:last-child{border:0}
+.fiche .nom{flex:1;text-align:left;background:none;border:0;font:inherit;font-weight:bold;cursor:pointer;padding:6px 4px}
+.fiche small{display:block;font-weight:normal;color:var(--muted);font-size:.8em}
+.ico{background:none;border:0;font-size:1.2em;cursor:pointer;padding:6px}
+.btn{font:inherit;font-weight:bold;border:0;border-radius:12px;padding:14px 18px;cursor:pointer;background:var(--red);color:#fff}
+.btn.sec{background:#fff;color:var(--ink);border:2px solid #b9bcc4}
+.btn.big{width:100%;font-size:1.1em}
+.link{background:none;border:0;color:#1a5fd0;text-decoration:underline;font:inherit;cursor:pointer;padding:4px 0}
+.sug{position:absolute;left:0;right:0;z-index:20;background:#fff;border:2px solid #b9bcc4;border-radius:10px;max-height:240px;overflow:auto;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.sug button{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:0;border-bottom:1px solid #eee;padding:10px 12px;cursor:pointer}
+.sug button:hover,.sug button:focus{background:#eef3fb}
+.sug .head{padding:6px 12px;background:#f0f0f3;font-size:.8em;font-weight:bold;color:var(--muted)}
+.rel{position:relative}
+.box{background:#f6f7f9;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+.warn{background:var(--warn);border:2px solid var(--warn-b);border-radius:12px;padding:12px 14px;margin:10px 0}
+.warn b{color:var(--red-d)}
+.bad{border-color:var(--red)!important;background:var(--err-bg)!important}
+.msg{color:var(--red-d);font-weight:bold;font-size:.9em;margin-top:4px}
+[hidden]{display:none!important}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:normal;margin:8px 0;cursor:pointer}
+.chk input{width:24px;height:24px;flex:none;margin-top:2px}
+#barre{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--red);padding:10px 14px;box-shadow:0 -4px 16px rgba(0,0,0,.2);z-index:30}
+#barre .in{max-width:760px;margin:0 auto}
+#phrase{font-size:.92em;margin:0 0 8px;color:var(--ink)}
+#phrase b{color:var(--red-d)}
+#phrase .vide{color:#9a9aa2;font-style:italic}
+#errs{background:var(--err-bg);border:2px solid var(--red);border-radius:10px;padding:8px 12px;margin:0 0 8px;font-size:.9em;max-height:30vh;overflow:auto}
+#errs a{color:var(--red-d);font-weight:bold}
+#recap pre{white-space:pre-wrap;font:16px/1.5 Arial,sans-serif;background:#f6f7f9;border:1px solid var(--line);border-radius:10px;padding:12px}
+.t{margin:0}
+footer{max-width:760px;margin:0 auto;padding:6px 14px 20px;color:var(--muted);font-size:.8em}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;opacity:0;pointer-events:none;transition:opacity .3s;max-width:90%}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="test">⚠ VERSION DE TEST (nouveau modèle) – les demandes sont envoyées à <span id="t-mail"></span>, pas à la Croix-Rouge</div>
+<header><div>
+  <h1>Demande de transport non urgent</h1>
+  <p>Pour la <span id="h-dest"></span> · Maison de repos : <b id="h-home"></b></p>
+</div></header>
+<main id="main">
+
+<div id="recap" hidden>
+  <section>
+    <h2 id="recap-t">✔ Votre demande est complète</h2>
+    <p class="hint">Relisez. Puis appuyez sur « Envoyer » : votre messagerie s'ouvre avec le mail déjà rédigé. Il ne reste qu'à l'envoyer.</p>
+    <p><b>Objet :</b> <span id="recap-sujet"></span></p>
+    <pre id="recap-corps"></pre>
+    <button class="btn big" id="btn-mail" type="button">✉ Envoyer par mail</button>
+    <p style="display:flex;gap:14px;flex-wrap:wrap;margin:10px 0 0"><button class="link" id="btn-copy" type="button">📋 Copier le texte</button><button class="link" id="btn-edit" type="button">✏ Modifier ma demande</button></p>
+    <div id="apres" class="warn" hidden>
+      <b>Dernière étape :</b> dans votre messagerie, appuyez sur « Envoyer ». <span id="apres-long" hidden>Le mail est long : il s'est ouvert vide. Appuyez sur Ctrl + V (ou « coller ») pour y mettre la demande.</span><br><br>
+      <button class="btn sec" id="btn-nouvelle" type="button">➕ Nouvelle demande</button>
+    </div>
+  </section>
+</div>
+
+<div id="form">
+
+<div id="bandeau" class="warn"></div>
+
+<section id="s1">
+  <h2><span class="n">1</span>Pour qui ?</h2>
+  <div id="fiches-box" hidden>
+    <span class="lbl" style="margin-top:0">Résident déjà demandé : touchez son nom</span>
+    <input type="search" id="fq" placeholder="🔍 Chercher un résident…" maxlength="40" hidden>
+    <div class="fiches" id="fiches"></div>
+  </div>
+  <div class="row">
+    <div><label for="nom">NOM <span class="hint">(en majuscules)</span></label><input type="text" id="nom" autocomplete="off" maxlength="40"></div>
+    <div><label for="prenom">Prénom</label><input type="text" id="prenom" autocomplete="off" maxlength="40"></div>
+  </div>
+  <label for="naiss">Date de naissance <span class="hint">(sur la carte d'identité) JJ/MM/AAAA</span></label>
+  <input type="text" id="naiss" inputmode="numeric" placeholder="05/03/1938" maxlength="10" autocomplete="off">
+  <label class="chk"><input type="checkbox" id="premier"><span><b>Résident arrivé récemment</b> (premier transport avec nous)<br><span class="hint">La facturation pourra être transmise plus tard : un rappel sera proposé.</span></span></label>
+  <div id="bim" class="box" hidden>
+    <label for="vign" style="margin-top:0">Vignette de mutuelle <span class="hint">(facultatif) 6 chiffres, ex. 110/110</span></label>
+    <input type="text" id="vign" inputmode="numeric" maxlength="7" placeholder="000/000" autocomplete="off">
+    <div id="bim-res" class="hint" style="font-weight:bold"></div>
+    <div id="bim-att" class="warn">📄 <b>Attestation de la mutuelle à envoyer le plus rapidement possible.</b> Sans elle, la réduction BIM ne pourra pas être accordée. Envoyez-la par mail à <span class="cfg-mail"></span> ou par courrier à la <span id="att-adr"></span>.</div>
+    <label for="fac-info">Facturation <span class="hint">(qui reçoit la facture, adresse…) – ou laissez vide</span></label>
+    <textarea id="fac-info" maxlength="300"></textarea>
+  </div>
+
+  <span class="lbl">Comment se déplace-t-il ?</span>
+  <div class="tiles" id="mob">
+    <label class="tile"><input type="radio" name="mob" value="valide"><span>🚶 Valide<small>marche seul</small></span></label>
+    <label class="tile"><input type="radio" name="mob" value="devant"><span>🪑 Chaise roulante<small>peut s'asseoir devant</small></span></label>
+    <label class="tile"><input type="radio" name="mob" value="chaise"><span>♿ Chaise roulante<small>véhicule adapté</small></span></label>
+    <label class="tile"><input type="radio" name="mob" value="deamb"><span>🦯 Déambulateur</span></label>
+    <label class="tile"><input type="radio" name="mob" value="beq"><span>🩼 Béquilles / canne</span></label>
+    <label class="tile"><input type="radio" name="mob" value="autre"><span>✍ Autre</span></label>
+  </div>
+  <div id="mob-chaise" class="box" hidden>
+    <b>La chaise est :</b> <span class="hint">(cochez ce qui s'applique)</span>
+    <label class="chk"><input type="checkbox" id="c-elec"><span>électrique</span></label>
+    <label class="chk"><input type="checkbox" id="c-large"><span>large</span></label>
+    <label class="chk"><input type="checkbox" id="c-haute"><span>haute</span></label>
+    <div id="f-haute" hidden><label for="haute-cm" style="margin-top:0">Hauteur (cm)</label><input type="number" id="haute-cm" min="60" max="200" inputmode="numeric"></div>
+    <label class="chk"><input type="checkbox" id="c-poids"><span>résident de plus de 100 kg</span></label>
+  </div>
+  <div id="f-mob-autre" hidden><label for="mob-autre">Précisez</label><input type="text" id="mob-autre" maxlength="80"></div>
+  <span class="lbl">Oxygène portatif ?</span>
+  <div class="tiles" style="grid-template-columns:1fr 1fr">
+    <label class="tile"><input type="radio" name="oxy" value="NON" checked><span>Non</span></label>
+    <label class="tile oxy"><input type="radio" name="oxy" value="OUI"><span>⚠ Oui, oxygène</span></label>
+  </div>
+  <div class="row">
+    <div><label for="accomp">Accompagnants</label><select id="accomp"><option value="0">Aucun</option><option value="1">1 accompagnant</option><option value="2">2 accompagnants</option></select></div>
+    <div id="f-accomp-qui" hidden><label for="accomp-qui">Qui ? <span class="hint">(famille, infirmière…)</span></label><input type="text" id="accomp-qui" maxlength="60"></div>
+  </div>
+  <span class="lbl">Peut-il rester seul en salle d'attente ?</span>
+  <div class="tiles" style="grid-template-columns:1fr 1fr">
+    <label class="tile sm"><input type="radio" name="seul" value="Oui"><span>Oui</span></label>
+    <label class="tile sm"><input type="radio" name="seul" value="Non"><span>Non, il faut rester avec lui</span></label>
+  </div>
+  <label for="mob-rem">Remarque sur la mobilité <span class="hint">(facultatif)</span></label>
+  <input type="text" id="mob-rem" maxlength="120">
+</section>
+
+<section id="s2">
+  <h2><span class="n">2</span>Où et quand ?</h2>
+  <label for="date" style="margin-top:0">Date du transport</label>
+  <input type="date" id="date">
+  <div id="date-msg" class="msg" hidden></div>
+
+  <label for="dest">Où va-t-il ? <span class="hint">tapez le nom : hôpital, médecin, cabinet…</span></label>
+  <div class="rel"><input type="text" id="dest" autocomplete="off" maxlength="90" placeholder="ex. Libramont, Arlon, Dr Durand…"></div>
+  <div id="autre-box" class="box" hidden>
+    <b>Ce lieu n'est pas dans la liste.</b> Complétez :
+    <label for="spec">Qui est-ce ? <span class="hint">(médecin généraliste, opticien, kiné…)</span></label>
+    <input type="text" id="spec" maxlength="60">
+    <label for="adr">Adresse complète</label>
+    <input type="text" id="adr" maxlength="120" placeholder="Rue, numéro, code postal, localité">
+    <label class="chk"><input type="checkbox" id="adr-inc"><span>Je ne connais pas l'adresse (la Croix-Rouge la complétera)</span></label>
+  </div>
+
+  <div id="type-box" hidden>
+    <span class="lbl">Type de rendez-vous</span>
+    <div class="tiles" id="types">
+      <label class="tile"><input type="radio" name="type" value="consult" checked><span>🩺 Consultation<small>médecin, contrôle…</small></span></label>
+      <label class="tile"><input type="radio" name="type" value="img"><span>🩻 Imagerie<small>radio, scanner, IRM…</small></span></label>
+      <label class="tile"><input type="radio" name="type" value="inf"><span>💉 Soins infirmiers<small>injection, prise de sang, plaies</small></span></label>
+      <label class="tile"><input type="radio" name="type" value="urg"><span>🚑 Urgences</span></label>
+      <label class="tile"><input type="radio" name="type" value="onco"><span>🎗 Oncologie<small>hématologie, chimio…</small></span></label>
+      <label class="tile"><input type="radio" name="type" value="dia"><span>🩸 Dialyse</span></label>
+      <label class="tile"><input type="radio" name="type" value="reva"><span>🏃 Revalidation</span></label>
+    </div>
+  </div>
+
+  <div id="consult-box" hidden>
+    <div id="med-box">
+      <label for="med">Médecin <span class="hint">(tapez les premières lettres du nom)</span></label>
+      <div class="rel"><input type="text" id="med" autocomplete="off" maxlength="60"></div>
+      <label class="chk"><input type="checkbox" id="med-inconnu"><span>Je ne connais pas le médecin</span></label>
+    </div>
+    <div id="svc-box">
+      <label for="svc">Service <span class="hint" id="svc-hint">(facultatif)</span></label>
+      <div class="rel"><input type="text" id="svc" autocomplete="off" maxlength="60"></div>
+    </div>
+    <span class="lbl">Motif</span>
+    <div class="tiles" id="motifs"></div>
+  </div>
+  <div id="choix-box" hidden><span class="lbl" id="choix-lbl"></span><div class="tiles" id="choix"></div>
+    <div id="choix-autre" hidden><label for="choix-txt" style="margin-top:8px">Précisez</label><input type="text" id="choix-txt" maxlength="60"></div></div>
+  <div id="extra-box" hidden><label for="extra" id="extra-lbl"></label><input type="text" id="extra" maxlength="80"></div>
+
+  <label for="heure" id="heure-lbl">Heure du rendez-vous</label>
+  <input type="time" id="heure">
+
+  <div id="rec-box" hidden>
+    <label class="chk"><input type="checkbox" id="c-rec"><span><b>Ce transport se répète</b> (plusieurs jours de suite ou chaque semaine)</span></label>
+    <div id="rec" class="box" hidden>
+      <span class="lbl" style="margin-top:0">Jours de la semaine</span>
+      <div class="tiles" id="rec-jours" style="grid-template-columns:repeat(auto-fit,minmax(70px,1fr))"></div>
+      <div id="rec-rythme-box"><label for="rec-rythme">Rythme</label><select id="rec-rythme"><option value="1">Chaque semaine</option><option value="2">Toutes les 2 semaines</option><option value="3">Toutes les 3 semaines</option></select></div>
+      <label for="rec-fin">Jusqu'au <span class="hint" id="rec-fin-hint"></span></label>
+      <input type="date" id="rec-fin">
+      <p id="rec-res" class="hint" style="font-weight:bold;color:var(--ink)"></p>
+    </div>
+  </div>
+</section>
+
+<section id="s3">
+  <h2><span class="n">3</span>Trajet et détails</h2>
+  <span class="lbl" style="margin-top:0">Trajet</span>
+  <div class="tiles" id="trajet">
+    <label class="tile"><input type="radio" name="trajet" value="Aller-retour" checked><span>↔ Aller-retour</span></label>
+    <label class="tile"><input type="radio" name="trajet" value="Aller simple"><span>→ Aller simple</span></label>
+    <label class="tile"><input type="radio" name="trajet" value="Retour simple"><span>← Retour simple</span></label>
+  </div>
+  <span class="lbl">Départ</span>
+  <div class="tiles" style="grid-template-columns:1fr 1fr">
+    <label class="tile sm"><input type="radio" name="depart" value="maison" checked><span>De la maison de repos</span></label>
+    <label class="tile sm"><input type="radio" name="depart" value="autre"><span>D'une autre adresse</span></label>
+  </div>
+  <div id="f-depart-adr" hidden><label for="depart-adr">Adresse de prise en charge</label><input type="text" id="depart-adr" maxlength="120"></div>
+  <label for="materiel">Matériel à emporter <span class="hint">(facultatif : dossier, radios, médicaments…)</span></label>
+  <input type="text" id="materiel" maxlength="120">
+  <label for="remarques">Remarques <span class="hint">(facultatif)</span></label>
+  <textarea id="remarques" maxlength="400"></textarea>
+</section>
+
+<section id="s4">
+  <h2><span class="n">4</span>Qui fait la demande ?</h2>
+  <div id="dem-resume" class="box" hidden><span id="dem-txt"></span> <button class="link" id="dem-changer" type="button">Changer</button></div>
+  <div id="dem-champs">
+    <div class="row">
+      <div><label for="dem-nom" style="margin-top:0">Votre prénom</label><input type="text" id="dem-nom" maxlength="40" autocomplete="given-name"></div>
+      <div><label for="dem-fonction" style="margin-top:0">Fonction <span class="hint">(facultatif)</span></label><input type="text" id="dem-fonction" maxlength="40" placeholder="infirmière, secrétariat…"></div>
+    </div>
+    <label for="dem-tel">Téléphone pour vous joindre</label>
+    <input type="tel" id="dem-tel" maxlength="20" inputmode="tel">
+  </div>
+</section>
+
+<p style="text-align:center"><a class="link" href="#" id="lien-complet">Modifier ou annuler une demande, ou cas particulier : formulaire complet</a></p>
+</div>
+
+<footer>Cette page n'envoie rien sur internet : le mail part depuis votre messagerie. Les résidents déjà demandés sont retenus <b>sur cet appareil seulement</b> (ne pas utiliser sur un ordinateur public). <button class="link" id="effacer" type="button" style="font-size:1em">Effacer les données de cet appareil</button></footer>
+</main>
+
+<div id="barre"><div class="in">
+  <div id="errs" hidden></div>
+  <p id="phrase"></p>
+  <button class="btn big" id="btn-verif" type="button">✔ Vérifier ma demande</button>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+'use strict';
+
+/* ===================== DONNÉES (copiées du formulaire complet) ===================== */
+const CONFIG = {
+  email:    'patjacq@skynet.be',   /* VERSION DE TEST : destinataire = Patrick */
+  destNom:  'Maison CR Docteur Lagneau',
+  destAdr:  "Rue de l'Our 2, 6852 Opont",
+  tel:      '061/29 20 59',
+  horaires: 'du lundi au vendredi de 8h à 12h',
+  delaiOuvrables: 5,     /* délai minimum d'une nouvelle demande, en jours ouvrables (lun.–ven.) */
+  maxRdv: 3,
+  mailMax: 1900          /* au-delà de cette longueur, le mail s'ouvre vide et le texte est à coller (Ctrl + V) ;
+                            à augmenter si la messagerie des maisons de repos accepte des mails plus longs */
+};
+
+/* ========= MAISONS DE REPOS =========
+   Une ligne par maison de repos. La clé (à gauche) est l'EMPREINTE du code de son lien
+   personnel (https://…/?home=<code>), pas le code lui-même : en lisant ce fichier,
+   on ne peut pas retrouver le lien d'une autre maison de repos.
+   Pour ajouter une maison de repos : ouvrir l'outil « outil-code.html » (sur votre PC),
+   copier la ligne qu'il propose ici, et envoyer à la maison de repos le lien qu'il affiche.
+   - court : nom court, utilisé dans la colonne « pour » des autres lieux (LIEUX_FIXES)
+   - adresse : « rue et numéro, ville » ; cp : code postal
+   - tel : numéro prérempli « pour vous joindre » (modifiable par l'infirmière)
+   - cc  : boîte mail de la maison de repos, qui reçoit une copie de chaque mail        */
+const HOMES = {
+  '7b82a384b21c055bf48a88bb': { nom:'Le Bois Joli', court:'boisjoli',                            adresse:'Rue de Bièvre 5, Carlsbourg', cp:'6850',            tel:'061/53 34 16', cc:'service.infirmerie@leboisjoli.be' },
+  'e55c3ac85f3b0fb354a1d38b': { nom:'Les Bastions', court:'bastions',                            adresse:'Rue des Bastions 11, Bouillon', cp:'6830',          tel:'061/22 00 00', cc:'infi@bouillon.be' },
+  '64d9fbc2db89d30a8dfb9ebd': { nom:'Sérénia', court:'serenia',                                 adresse:'Rue des Hautes Voies 35, Bouillon', cp:'6830',      tel:'061/22 05 00', cc:'infirmerie@tournaysolvay.be' },
+  'f8b9fe96f7002e47baba9364': { nom:'Résidence Saint-Charles (Bouillon)', court:'stcharles-bouillon',      adresse:'Rue des Champs 1, Bouillon', cp:'6830',             tel:'061/46 61 58', cc:'stc.verpleging1@residencesaintcharles.be' },
+  '3cd341a9dda08d3ad7078bf2': { nom:'Val des Séniors', court:'valdesseniors',                         adresse:'Rue des Chênays 121, Chanly', cp:'6921',            tel:'063/55 53 00', cc:'nathalie.marchal@vivalia.be,annick.javaux@vivalia.be,stephanie.vandershueren@vivalia.be' },
+  '16a15cef45e62bf0dd7f7fb7': { nom:'Résidence de la Fontaine', court:'fontaine',                adresse:'Rue Grande Fontaine 116, Villance', cp:'6890',      tel:'061/65 62 51', cc:'' },
+  'f9429da831cb31cae58d348b': { nom:'Résidence Saint-Hubert', court:'sthubert',                  adresse:'Rue de la Retraite 12, Bièvre', cp:'5555',          tel:'061/51 37 00', cc:'secretariat@residence-sthubert.be' },
+  '07a176bd623cbdfa2757a146': { nom:'Maison de repos Saint-Charles (Bertrix)', court:'stcharles-bertrix', adresse:'Rue du Culot 23, Bertrix', cp:'6880',               tel:'061/41 10 30', cc:'charlementvotre@gmail.com' },
+  '58409268280d5ef5d0ad4459': { nom:'Home La Concille', court:'concille',                        adresse:'Rue des Epérires 71, Florenville', cp:'6820',       tel:'061/31 24 65', cc:'sonia.mollet@vivalia.be' },
+  'ae0cc55dcb177dad537aa038': { nom:'La Seigneurie du Moulin', court:'seigneurie',                 adresse:'Rue Au Moulin 1, Vresse-sur-Semois', cp:'5550',     tel:'061/22 09 60', cc:'' }
+};
+/* cc vide = pas de copie (le home garde la trace dans ses « éléments envoyés »).
+   Plusieurs adresses : les séparer par une virgule, sans espace. */
+
+/* SHA-256 (empreinte des codes de lien) – implémentation autonome */
+function sha256(txt){
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const b=Array.from(new TextEncoder().encode(txt)), l=b.length*8;
+  b.push(0x80); while (b.length%64!==56) b.push(0);
+  for (let i=7;i>=0;i--) b.push(i>3 ? 0 : (l>>>(i*8))&0xff);
+  const r=(x,n)=>(x>>>n)|(x<<(32-n)), w=new Array(64);
+  for (let o=0;o<b.length;o+=64){
+    for (let i=0;i<16;i++) w[i]=(b[o+4*i]<<24)|(b[o+4*i+1]<<16)|(b[o+4*i+2]<<8)|b[o+4*i+3];
+    for (let i=16;i<64;i++){ const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3), s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10); w[i]=(w[i-16]+s0+w[i-7]+s1)|0; }
+    let [a,bb,c,d,e,f,g,h]=H;
+    for (let i=0;i<64;i++){
+      const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+w[i])|0, t2=((r(a,2)^r(a,13)^r(a,22))+((a&bb)^(a&c)^(bb&c)))|0;
+      h=g; g=f; f=e; e=(d+t1)|0; d=c; c=bb; bb=a; a=(t1+t2)|0;
+    }
+    H[0]=(H[0]+a)|0; H[1]=(H[1]+bb)|0; H[2]=(H[2]+c)|0; H[3]=(H[3]+d)|0; H[4]=(H[4]+e)|0; H[5]=(H[5]+f)|0; H[6]=(H[6]+g)|0; H[7]=(H[7]+h)|0;
+  }
+  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+}
+const empreinte = code => sha256('mcr-opont|'+code).slice(0,24);
+
+/* Quel home ? Uniquement le code du lien personnel : pas de choix, pas de mémoire sur le PC */
+
+const MOTIFS = [
+  { v:'Consultation' },
+  { v:'Contrôle / suivi' },
+  { v:'Prise de sang' },
+  { v:'Opération' },
+  { v:'Plâtre (pose ou retrait)' },
+  { v:'Hospitalisation' },
+  { v:"Sortie d'hospitalisation" },
+  { v:'Hospitalisation de jour', x:'duree' },
+  { v:'Test du sommeil' },
+  { v:'Transfert', x:'transfert' }
+];
+
+/* =====================================================================
+   HÔPITAUX VIVALIA – services et médecins
+   Source : guides de l'hôpital Vivalia 2026 (vivalia.be).
+   Les lignes marquées  // 2024 – À VÉRIFIER  viennent du guide 2024
+   (partie du guide 2026 illisible).
+   Mise à jour : modifier les noms entre guillemets, garder les virgules.
+   Un service sans médecin nommé = [] (seule la ligne « non listé » s'affiche).
+   ===================================================================== */
+
+/* Listes communes Arlon et Virton (mêmes équipes sur les deux sites) */
+const AV = {
+  cardio: ['Dr Ciprian ACASANDREI','Dr Benjamin COLLE','Dr Giuseppe COLLETTI','Dr Yvon DEHENEFFE','Dr Alexandre DELCOUR','Dr Michel EMONTS','Dr Yves ERNST','Dr Valentina LEON DIAZ','Dr Georges MAIRESSE','Dr Kamal MITRI','Dr Alexandre NATALIS','Dr Spiridon PAPADATOS','Dr Jean-Louis PAQUAY','Dr Georgetta SCRABA','Dr Gheorghita STOICA','Dr Riad TAJILDIN'],
+  chirAbdo: ['Dr Steven GRANDJEAN','Dr Etienne MAUEL','Dr Andries RYCKX','Dr Vivian MERLAN','Dr Christian NGONGANG-OUANDJI'],
+  chirVasc: ['Dr Ovidiu-Adrian TIRNAVEAN'],
+  ortho: ['Dr Thierry DELLA SIEGA','Dr George-Gabriel GOLESTEANU','Dr Fanny PIERRET','Dr Dan SCORPIE','Dr Yves VAN ASCH'],
+  main: ['Dr Olivier FLAMAND','Dr Rodolphe PASQUAZZO'],
+  plast: ['Dr Cézar BUZEA'],
+  endo: ['Dr Florence BOSLY','Dr Anick CLAESSENS','Dr Vincent ERS','Dr Clotilde SAIE','Dr Eric WEBER'],
+  gyneco: ['Dr Daniel ANTON','Dr Alexandra BRATU','Dr Alain CLAUDOT','Dr Diana GRIGOR','Dr Bénédicte ISTACE','Dr Florence JEAN','Dr Marie LAMBERT','Dr Nastasja NEIRYNCK','Dr Mariam SABA'],
+  oncoHemato: ['Dr Philippe GLORIEUX','Dr Pascal PIERRE','Dr Fanny PRIOD','Dr Maria Del Pilar SABIN DOMINGUEZ','Dr Léa SCHMITZ','Dr Sorin STINGACIU','Dr Nicolas WEYNANTS','Dr Frédéric FORGET'],
+  labo: ['Ph Jean-François CLASSEN','Ph Jean-Sébastien GOFFINET','Ph Frédéric GRANDJEAN','Dr Amélie HEINRICHS','Ph Nicolas HOUGARDY'],
+  nephro: ['Dr Pierre-Yves DECLEIRE','Dr Elodie GEORGES','Dr Corinne LANGEN','Dr Zuzana RIHOVA'],
+  neurochir: ['Dr Aleksandar JANKOVSKI','Dr Jose Geraldo RIBEIRO VAZ','Dr Dorota TASSIGNY'],
+  neuro: ['Dr Andrien Stephane FOKO','Dr Stéphane NOEL'],
+  ophtalmo: ['Dr Christine BRICHARD','Dr Chantal DEBATY','Dr Laurent DELEU','Dr Alain DEWORME','Dr Fawaz EL HAJJE','Dr Daniel JEAN','Dr Mélanie LAMPE','Dr Valérie VAN DER MAREN','Dr Sigi VAN GRASDORFF'],
+  orl: ['Dr Ravzan CONDRUZ','Dr Aminat DARSIGOVA','Dr Monique PERSOONS'],
+  pneumo: ['Dr Aline BODLET','Dr Monica BORDEANU','Dr Jérôme DELHAISE','Dr Thomas PASAU','Dr Bernard PLAS','Dr Tamim SALEM'],
+  radio: ['Dr Jean-Bernard D\'HARCOUR','Dr Aliou Amadou DIA','Dr Khalil FOURATI','Dr Philippe GROSFILS','Dr Jil HORRION','Dr Benjamin MINE','Dr Philippe ROSOUX','Dr Lora TSVETKOVA'],
+  rhumato: ['Dr Mihaela DASCALITEI','Dr Christian PATER'],
+  seno: ['Dr Bénédicte EVRARD'],
+  uro: ['Dr Mihaela ANDRIESCU','Dr Orlane PARIDANS','Dr Corentin POCHET','Dr Annabelle STAINIER','Dr François VAESEN','Dr Leonidas VLAHOPOULOS']
+};
+const RADIO_LB = ['Dr Julia BOGDAN','Dr Nathalie CAMPINNE','Dr Louise DUQUESNE','Dr Romain LACROSSE','Dr Jérémy LINERS','Dr Azer MOZBAH','Dr Cédric TAMIGNEAUX','Dr Thomas VAN HAVER','Dr Vasile Sorin VASAI'];
+
+const HOPITAUX = [
+  { nom: 'Vivalia – Hôpital de Libramont', adresse: 'Avenue de Houffalize 35, 6800 Libramont',
+    services: {
+      'Algologie': ['Dr Annalisa GARRE','Dr Ramona JUCU','Dr Vinciane MAGOTTEAUX','Dr Vincent PRIST'],
+      'Anesthésiologie': ['Dr Guergiy BOLDIN','Dr Sami BOUHMAD','Dr Olivier CLARINVAL','Dr Yves DE LEVAL','Dr Sandrine GENONCEAUX','Dr Emmanuel HENDRIX','Dr Dominique HENIN','Dr Pierre JACQUEMIN','Dr Laurence LHOTEL','Dr Sybille LUXEN'],
+      'Cardiologie': ['Dr Marisol ASCENCIO LEMUS','Dr Fabien DUPUIS','Dr Aleksandra FRENTESCU','Dr Chadi GHAFARI','Dr Emmanuel MORANDINI','Dr Stéphanie SELDRUM'],
+      'Centre Eclore (revalidation pédiatrique)': ['Dr Fernand PAULY'],
+      'Chirurgie cardiaque': ['Dr Michel BUCHE','Dr François SIMON'],
+      'Chirurgie générale': ['Dr Elisabeth DIQUAS','Dr Philippe HERMANS','Dr Sylvie NACHTERGAELE','Dr Serge SOUPART','Dr Christophe VINDEVOGEL'],
+      'Chirurgie orthopédique': ['Dr Aleksandra BOGDAN','Dr Ali BOUTCHICHI','Dr Thomas CHALON','Dr Thierry FRANCK','Dr Etienne LEJEUNE','Dr Alain PERDREAU','Dr Stéphane PETERS','Dr Roman WIRTZ'],
+      'Chirurgie plastique': ['Dr Giorgio GIUDIZIOSO'],
+      'Clinique de la douleur': ['Dr Annalisa GARRE','Dr Vinciane MAGOTTEAUX','Dr Vincent PRIST'],
+      'Clinique de la mémoire': ['Dr Stéphanie LEPAGE','Dr Nathalie ONCLINX'],            // 2024 – À VÉRIFIER
+      'Clinique de la ménopause': [],
+      'Clinique du poids': [],
+      'Clinique du sein': [],
+      'Convention 9.50': ['Dr Haykel KAMMOUN','Dr Yacine SOF'],
+      'Convention CPAP': [],
+      'Convention oxygénothérapie': [],
+      'Diététique': [],
+      'Endocrinologie – diabétologie': ['Dr Jean-Alain DECERF','Dr Sabine DECKERS','Dr Anne DYSSELEER'],
+      'Équipe mobile de soins continus': ['Dr Nicolas FRUSCH','Dr Morgane SALMON'],        // 2024 – À VÉRIFIER
+      'Gastro-entérologie': ['Dr Nicole BOTEMBE','Dr Cristina DRAGEA','Dr Axel HITTELET','Dr Jean-Paul MARTINET'],
+      'Gériatrie': [],
+      'Gynécologie – obstétrique': ['Dr Pierre BINDELS','Dr Roxana CIUBOTARU','Dr Félicie HANNARD','Dr Sophie HERMAN','Dr Laura PANZA','Dr Nicolas PIROT','Dr Christophe SOUPART','Dr Lara TABURIAUX','Dr Louis VAN HEES'],
+      'Hématologie': ['Dr Pascal PIERRE','Dr Nicolas WEYNANTS'],
+      'Imagerie médicale (radiologie, scanner, IRM)': RADIO_LB,
+      'Kinésithérapie': [],
+      'Laboratoire (prise de sang)': ['Dr Pierre BASTIN','M. Radouan HARKATI','M. Alexandre WINCKERT'],
+      'Médecine nucléaire': ['Dr Marie LUPORSI'],
+      'Médecine physique et revalidation': ['Dr Haykel KAMMOUN'],
+      'Néphrologie – dialyse': ['Dr Philippe DELAEY','Dr Henri GERMANOS','Dr Florian LACAVE','Dr Cristina MILÉA'],
+      'Neurochirurgie': ['Dr Peter HANTOS'],                                               // 2024 – À VÉRIFIER
+      'Neurologie': ['Dr Michel DUPUIS','Dr Stéphane NOËL','Dr Nathalie ONCLINX'],
+      'Neuropédiatrie': ['Dr Jean-Paul MISSON','Dr Soufiane MORTAJI'],
+      'Oncologie': ['Dr Mounira EL DEMERY','Dr Frédéric FORGET','Dr Nicolas FRUSCH'],
+      'Ophtalmologie': ['Dr Fawaz EL HAJJE'],
+      'ORL (oto-rhino-laryngologie)': ['Dr Edward ANSSARI','Dr Marie-France AVRIL','Dr Jean-Pierre ELOY'],
+      'Pédiatrie': ['Dr Emilie BOURCY','Dr Philippe DACIER','Dr Geneviève FRANCKART','Dr Valentine HERBEUVAL','Dr Jean-Paul MISSON','Dr Pierre PHILIPPET','Dr Laurence RIXHON','Dr Guillaume VERSMISSEN'],
+      'Pneumologie': ['Dr Nicolas FRUSCH','Dr Julien GUIOT','Dr Emmanuel LEYDER','Dr Ivan PELLEGRINI','Dr Pierre SCORY'],
+      'Polysomnographie (laboratoire du sommeil)': ['Dr Stéphane NOËL','Dr Pierre SCORY'],
+      'Procréation médicalement assistée (PMA)': ['Dr Alain CLAUDOT','Dr Diana GRIGOR','Dr Sophie HERMAN','Dr Louis VAN HEES'],
+      'Psychologie': [],
+      'Radiothérapie (rayons)': ['Dr Mia MEYNS','Dr Philippe NICKERS'],                   // 2024 – À VÉRIFIER
+      'Soins intensifs': ['Dr Aleksandra FRENTESCU'],                                       // 2024 – À VÉRIFIER
+      "Soins palliatifs (L'Aubépine)": ['Dr Nicolas FRUSCH','Dr Morgane SALMON'],          // 2024 – À VÉRIFIER
+      'Stomatologie': ['Dr Maryam MEHBOD'],                                                 // 2024 – À VÉRIFIER
+      'Urgences': ['Dr Thierry GROLLINGER','Dr Anne-France HUBERT','Dr Laurent KIRSCH','Dr Jean-Luc LEJEUNE','Dr Franck VAN TRIMPONT'], // 2024 – À VÉRIFIER
+      'Urologie': ['Dr Frédéric LEDUC','Dr Louisa SOUKANE','Dr François VAESEN','Dr Roland VAESEN'] // 2024 – À VÉRIFIER
+    }
+  },
+  { nom: 'Vivalia – Hôpital d\'Arlon', adresse: 'Rue des Déportés 137, 6700 Arlon',
+    services: {
+      'Algologie': ['Dr Ramona JUCU'],
+      'Anesthésiologie': ['Dr Kamel AZOUGGARH','Dr Maria BALLESTA MENDEZ','Dr Brigitte BAUDELET','Dr Dana-Corina BOSINCEANU','Dr Vincent DELRUE','Dr Nicolas GILLAIN','Dr Guy KAMGUE','Dr Cassiano MORO','Dr Marc SIMON','Dr Guilhem TCHUIDJANG TCHOUHMI','Dr Murielle TOWE'],
+      'Cardiologie': AV.cardio,
+      'Chirurgie abdominale et thoracique': AV.chirAbdo,
+      'Chirurgie de la main': AV.main,
+      'Chirurgie orthopédique': AV.ortho,
+      'Chirurgie plastique et réparatrice': AV.plast,
+      'Chirurgie vasculaire': AV.chirVasc,
+      "Clinique du poids et de l'obésité": [],
+      'Consultations puvathérapie': [],
+      'Endocrinologie – diabétologie': AV.endo,
+      'Gastro-entérologie': ['Dr Andreas KONNERTH','Dr Felicia-Cristina SCROB'],
+      'Génétique': ['Dr Karin DAHAN'],
+      'Gériatrie': ['Dr Vinciane VANDENPUT'],
+      'Gynécologie – obstétrique': AV.gyneco,
+      'Hématologie – oncologie': AV.oncoHemato,
+      'Imagerie médicale (radiologie, scanner, IRM)': AV.radio,
+      'Infectiologie': ['Dr Vincent INFANTINO'],
+      'Laboratoire (prise de sang)': AV.labo,
+      'Médecine interne': [],
+      'Médecine nucléaire': ['Dr Thanh TANG','Dr Jules ZHANG-YIN','Dr Stephan KASHAMMER','Dr Marie LUPORSI','Dr Leila MESSAOUD'],
+      'Néphrologie – dialyse': AV.nephro,
+      'Neurochirurgie': AV.neurochir,
+      'Neurologie': AV.neuro,
+      'Ophtalmologie': AV.ophtalmo,
+      'Orthoptie': ['Mme Célestine VERVOTTE'],
+      'ORL (oto-rhino-laryngologie)': AV.orl,
+      'Pédiatrie': ['Dr Guénaelle DAUPHIN','Dr Gustavo ESCANDAR','Dr Véronique KOK','Dr Bonnie MERCKEN','Dr Kaïmba MUMBA'],
+      'Pneumologie': AV.pneumo,
+      'Radiothérapie (rayons)': ['Dr Marie-Elise DELAVIGNE','Dr Lisa GRANDJEAN','Dr Mia MEYNS','Dr Eléonore PARTOUNE'],
+      'Rhumatologie': AV.rhumato,
+      'Sénologie': AV.seno,
+      'Sexologie': ['Mme Marylène NICOLAY'],
+      'Soins intensifs': ['Dr Maria BALLESTA MENDEZ','Dr Robin FEDOROWICZ','Dr Lionel FERRANT','Dr Anne-Sophie PIROT','Dr Marc SIMON'],
+      'Stomatologie': ['Dr Thomas BOURGEOIS','Dr Suzanne DUVIGNEAUD'],
+      'Urgences': ['Dr Sanna ABBOU','Dr Ugo BARBATO','Dr Victoria BENI','Dr Carla BOULANGER','Dr Lise-Marie BRASSINNE','Dr Julie COURTOIS','Dr Jérémy DELHEZ','Dr François ETOLO','Dr Georges FARES','Dr Benjamin GAVROY','Dr Anne HERMANS','Dr Jérôme JOBE','Dr Yves MIMY','Dr Thomas OTTE','Dr Quentin PAESCHEN','Dr Anne-Sophie PIROT','Dr Etienne RIES','Dr Augustin TCHASSEM DIMDIE','Dr Martin TONGLET'],
+      'Urologie': AV.uro
+    }
+  },
+  { nom: 'Vivalia – Hôpital de Bastogne', adresse: 'Chaussée de Houffalize 1, 6600 Bastogne',
+    services: {
+      'Algologie': ['Dr Annalisa GARRE'],
+      'Anesthésiologie': ['Dr Elise AERTGEERTS','Dr Véronique HENNUY','Dr Eurydice NOBLESSE','Dr Christine REGNIER','Dr Philippe SERVAIS','Dr Didier VERTRINGE'],
+      'Cardiologie': ['Dr Mirela CIUTEA','Dr Ziad EL HUSSEINI','Dr Luminita SCRABA'],
+      'Chirurgie générale, vasculaire et viscérale': ['Dr Valérie BOUGARD','Dr Djillali NAIT MAZI','Dr Serge SOUPART'],
+      'Chirurgie orthopédique': ['Dr Nabil BOUABDALLAH','Dr Joris DEQUAE','Dr Henry VAN CAUWENBERGE'],
+      'Chirurgie plastique': ['Dr Giorgio GIUDIZIOSO'],
+      'Dermatologie': ['Dr Françoise MAUHIN'],
+      'Endocrinologie – diabétologie': ['Dr Maria DUNCA'],
+      'Équipe mobile de soins continus': [],
+      'Gastro-entérologie': ['Dr Rami ABU SERIEH','Dr Nicole BOTEMBE'],
+      'Imagerie médicale (radiologie, scanner, IRM)': RADIO_LB.concat(['Dr Mihaela VLAD']),
+      'Laboratoire (prise de sang)': ['Dr Jacques FREYMANN'],
+      'Médecine nucléaire': [],
+      'Néphrologie – dialyse': [],
+      'Neurologie': ['Dr Patrick LENARDUZZI','Dr Jean-Louis PEPIN'],
+      'Neuropsychologie': ['Mme Justine AUVERTUS'],
+      'Oncologie': [],
+      'Ophtalmologie': ['Dr Albert HEINTZ','Dr Philippe PHILIPPART'],
+      'ORL (oto-rhino-laryngologie)': [],
+      'Pédiatrie': ['Dr Martin HORTH'],
+      'Pneumologie': ['Dr Jean-Marie KATALAY','Dr Thomas PASAU','Dr Codrin POPA','Dr Tamim SALEM'],
+      'Polysomnographie (laboratoire du sommeil)': ['Dr Jean-Marie KATALAY'],
+      'Soins intensifs': ['Dr Elise AERTGEERTS','Dr Benoît DENIS','Dr Pierre-Yves MACHUROT','Dr Ossama MORAD'], // 2024 – À VÉRIFIER
+      'Stomatologie': ['Dr Evrard DONY'],                                                    // 2024 – À VÉRIFIER
+      'Tabacologie': ['Mme Augustine HANNARD'],
+      'Urgences': ['Dr François ETOLO','Dr Yves MIMY','Dr Doua SOULEYMANOU'],               // 2024 – À VÉRIFIER
+      'Urologie': ['Pr Robert ANDRIANNE','Dr Vlad NECHIFOR','Dr Maxime SEMPELS','Pr David WALTREGNY'] // 2024 – À VÉRIFIER
+    }
+  },
+  { nom: 'Vivalia – Hôpital de Marche', adresse: 'Rue du Vivier 21, 6900 Marche-en-Famenne',
+    services: {
+      'Anesthésiologie': ['Dr Murielle AZONGMO','Dr Etienne DEMOULIN','Dr Pierrick DE VREESE','Dr J.-C. DONNAY','Dr Florent DUMONCEAUX','Dr Jacques HORION','Dr Adrien LOHEAC','Dr Gauthier VANMUNSTER'],
+      'Cardiologie': ['Dr Arnaud BENOIT','Dr Alexandre DELCOUR','Dr Michaël DORGE','Dr Eléonore DOURTE','Dr Laurent JAMART','Dr Christophe LARUELLE','Dr Marisol LEMUS ASCENCIO','Dr Mathurin PEGNYEMB','Dr Denis PIETERS','Dr Hussein TOURMOUS'],
+      'Chirurgie abdominale et viscérale': ['Dr Céline ROUSIE','Dr Christian NGONGANG OUANDJI'],
+      'Chirurgie générale et vasculaire': ['Dr Pierre GERARD','Dr Georgios MAKRYGIANNIS','Dr Justine RAVAUX'],
+      'Chirurgie orthopédique': ['Dr Nicolas BARBIER','Dr Bastien DECOT','Dr Benoît GUILLAUMIE','Dr Pierre-Philippe GUILMOT','Dr Cécile LEQUEUX','Dr Didier VAN ESPEN'],
+      'Chirurgie plastique': ['Dr Françoise BLUTH'],
+      'Dermatologie': [],
+      'Diététique': [],
+      'Endocrinologie – diabétologie': ['Dr Sophie BROCHIER'],
+      'Équipe de soins continus et palliatifs': ['Dr Christelle PIRSON'],
+      'Gastro-entérologie': ['Dr Jean-Sébastien KOVANDA','Dr Nadia TORRES','Dr Dorra ZAGHDOUDI'],
+      'Gériatrie': ['Dr Anis BELHADJ','Dr Mihaela NODIT'],
+      'Gynécologie – obstétrique': ['Dr Sophie ANNET','Dr Laura FOCSA','Dr Martin GERARD'],
+      'Hématologie': ['Dr Bérangère DEVALET'],
+      'Imagerie médicale (radiologie, scanner, IRM)': ['Dr Madalin COSTACHE','Dr Michel COULON','Dr Philippe DELEUSE','Dr Eric DONKERS','Dr Julie FRANSSENS','Dr Laurent GERARD','Dr Vitale GIORDANO','Dr Gilles LEDENT','Dr Samuel NGOMA IKOUNGA','Dr Christophe SHERRINGTON'],
+      'Kinésithérapie et revalidation fonctionnelle': ['Pr Yves HENROTIN'],
+      'Laboratoire (prise de sang)': ['Dr Jacques FREYMANN','Dr Philippe LEFEVRE'],
+      'Médecine du sport': ['Dr Gaëtan HOUILLON'],
+      'Médecine nucléaire': ['Dr Virginie LONDON'],
+      'Néphrologie – dialyse': ['Dr Dominique BECKER','Dr Sophie COCHE','Dr Maxime CRUCIL','Dr Yvan PHILIPS','Dr Marie ROMMELAERE','Dr Lionel VAN OVERMEIRE'],
+      'Neurologie': ['Dr Philippe DESFONTAINES','Dr Bruno JACOB','Dr Sophie MYRESSIOTIS'],
+      'Neuropsychologie': ['Mme Justine AUVERTUS'],
+      'Oncologie': ['Dr Pierre FRERES','Dr Charles POTTIER','Dr Andrée RORIVE','Dr Florence TROISFONTAINE'],
+      'Ophtalmologie': ['Dr Arille BROUILLARD','Dr Claude HEINTZ'],
+      'ORL (oto-rhino-laryngologie)': ['Dr Sébastien BARRIAT','Dr Martine DUBOIS','Dr Véronique GREVISSE'],
+      'Pédiatrie': ['Dr Cynthia CHIARELLI','Dr Olivia JADOT','Dr Diana MOROSANU-SANDU','Dr Ligia PARTI-BUGARIU'],
+      'Pneumologie': ['Dr Pierre BACHEZ','Dr Richard FROGNIER','Dr Jean-Marie KATALAY','Dr Codrin POPA','Dr Adeline ROSOUX'],
+      'Psychologie': ['Mme DEBUE'],
+      'Sexologie': ['Mme Pascale JACQUEMIN'],
+      'Soins intensifs': ['Dr Férial KARAKALLY'],
+      'Tabacologie': ['Mme Françoise GELINNE'],
+      'Urgences': ['Dr Jean AH KINE','Dr Stéphanie CHARPENTIER','Dr Basile ESSOLA','Dr André GRIGORE','Dr Mathurin PEGNYEMB','Dr Antoine RAHAL','Dr Françoise RENIER'],
+      'Urologie': ['Dr Balombi MATHANTU','Dr Orlane PARIDANS']
+    }
+  },
+  { nom: 'Vivalia – Hôpital de Virton', adresse: 'Rue d\'Harnoncourt 48, 6762 Saint-Mard (Virton)',
+    services: {
+      'Cardiologie': AV.cardio,
+      'Chirurgie abdominale et thoracique': AV.chirAbdo,
+      'Chirurgie de la main': AV.main,
+      'Chirurgie orthopédique': AV.ortho,
+      'Chirurgie plastique et réparatrice': AV.plast,
+      'Chirurgie vasculaire': AV.chirVasc,
+      'Dermatologie': ['Dr Nathalie LIPPENS','Dr Françoise MONET'],
+      'Endocrinologie – diabétologie': AV.endo,
+      'Gynécologie – obstétrique': AV.gyneco,
+      'Hématologie – oncologie': AV.oncoHemato,
+      'Imagerie médicale (radiologie, scanner, IRM)': AV.radio,
+      'Laboratoire (prise de sang)': AV.labo,
+      'Médecine interne': [],
+      'Médecine physique et revalidation': ['Dr Maurizio SCARPELLINI BRIGGS'],
+      'Néphrologie – dialyse': AV.nephro,
+      'Neurochirurgie': AV.neurochir,
+      'Neurologie': AV.neuro,
+      'Ophtalmologie': AV.ophtalmo,
+      'Orthoptie': ['Mme Célestine VERVOTTE'],
+      'ORL (oto-rhino-laryngologie)': AV.orl,
+      'Pneumologie': AV.pneumo,
+      'Psychiatrie – pédopsychiatrie': ['Dr Adrien CHARPENTIER','Dr Agnès GIGI','Dr Denis NICOLAY','Dr Michaël SCHOULEUR','Dr Eric WILMART'],
+      'Rhumatologie': AV.rhumato,
+      'Sénologie': AV.seno,
+      'Sexologie': ['Mme Marylène NICOLAY'],
+      'Soins palliatifs': ['Dr Sarah DUFRANNE','Dr Ramona JUCU','Dr Elisabeth LENOIR','Dr Michel MARION'],
+      'Urologie': AV.uro
+    }
+  }
+];
+
+const EXTRA = {
+  duree:     { lbl:'Durée prévue ou heure de sortie (si connue)', ph:'ex. 2 h, ou sortie vers 16h00', mail:'durée / sortie prévue : ' },
+  sortie:    { lbl:'Durée prévue ou heure de sortie (si connue)', ph:'ex. 2 h, ou sortie vers 16h00', mail:'durée / sortie prévue : ' },
+  transfert: { lbl:'Vers quel établissement / service', ph:'', mail:'vers : ', req:true },
+  examen:    { lbl:'Précision (si connue)', ph:'ex. genou, thorax…', mail:'' }
+};
+const EXAMENS = ['Radio','Scanner','IRM','Échographie','Écho-doppler','Mammographie','Ostéodensitométrie','Scintigraphie','PET scan'];
+const ONCO = ['Chimiothérapie','Radiothérapie','Consultation d\'oncologie','Consultation d\'hématologie','Prise de sang','Immunothérapie','Transfusion','Injection','Scanner / PET scan'];
+const ONCO_NOM = 'Oncologie – hématologie';
+const SOINS = ['Injection / Perfusion','Prise de sang','Gestion des plaies'];
+const URG_MOTIFS = ['Chute','Blessure / plaie','Suspicion de fracture','Douleur','Malaise','Fièvre / état général altéré'];
+const IMAGERIE = 'Imagerie médicale (radiologie, scanner, IRM)';
+
+
+/* ===================== OUTILS ===================== */
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const pad = n => String(n).padStart(2,'0');
+const iso = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const norm = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const val = id => $('#'+id).value.trim();
+const radio = n => { const r = document.querySelector('input[name="'+n+'"]:checked'); return r ? r.value : ''; };
+const lire = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v==null ? d : v; } catch(e){ return d; } };
+const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+const JOUR = 86400000;
+let tT; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('show'), 3500); };
+
+/* ===================== LIEN DE LA MAISON ===================== */
+const HOP_SIMPLES = [
+  { groupe:'Vivalia',   nom:'Hôpital psychiatrique Vivalia de Bertrix',  adresse:'Rue des Ardoisières 100, 6880 Bertrix', spec:'' },
+  { groupe:'Liège',     nom:'CHU de Liège – Sart Tilman',                adresse:"Avenue de l'Hôpital 1, 4000 Liège", spec:'' },
+  { groupe:'Liège',     nom:'CHC MontLégia',                             adresse:'Boulevard Patience et Beaujonc 2, 4000 Liège', spec:'' },
+  { groupe:'Liège',     nom:'CHR de la Citadelle',                       adresse:'Boulevard du Douzième de Ligne 1, 4000 Liège', spec:'' },
+  { groupe:'Namur',     nom:'CHU UCL Namur – Sainte-Élisabeth',          adresse:'Place Louise Godin 15, 5000 Namur', spec:'' },
+  { groupe:'Namur',     nom:'CHU UCL Namur – Mont-Godinne',              adresse:'Avenue Docteur G. Thérasse 1, 5530 Yvoir', spec:'' },
+  { groupe:'Namur',     nom:'CHR Sambre et Meuse – site Meuse',          adresse:'Avenue Albert Ier 185, 5000 Namur', spec:'' },
+  { groupe:'Bruxelles', nom:'CHU Saint-Pierre',                          adresse:'Rue Haute 322, 1000 Bruxelles', spec:'' },
+  { groupe:'Bruxelles', nom:'CHU Brugmann',                              adresse:'Place Arthur Van Gehuchten 4, 1020 Bruxelles', spec:'' },
+  { groupe:'Bruxelles', nom:'Hôpital Erasme',                            adresse:'Route de Lennik 808, 1070 Anderlecht', spec:'' }
+];
+
+const HOME_CODE = (() => {
+  const c = (new URLSearchParams(location.search).get('home') || '').toLowerCase().trim();
+  if (!c) return '';
+  const e = empreinte(c);
+  return Object.prototype.hasOwnProperty.call(HOMES, e) ? e : '';
+})();
+if (!HOME_CODE){
+  $('#form').innerHTML = '<section><h2>Ce lien n\'est pas valide</h2><p>Utilisez le <b>lien personnel</b> transmis par la Croix-Rouge à votre maison de repos.</p><p>Besoin d\'aide : <b>'+CONFIG.tel+'</b> ('+CONFIG.horaires+').</p></section>';
+  $('#barre').hidden = true; document.querySelector('footer').hidden = true;
+  $('#h-dest').textContent = CONFIG.destNom; $('#h-home').textContent = '–'; $('#t-mail').textContent = CONFIG.email;
+  return;
+}
+const HOME = HOMES[HOME_CODE];
+document.title = 'Demande de transport – '+HOME.nom+' (nouveau modèle)';
+$('#h-dest').textContent = CONFIG.destNom+' ('+CONFIG.destAdr+')'; $('#h-home').textContent = HOME.nom; $('#t-mail').textContent = CONFIG.email;
+$$('.cfg-mail').forEach(e => e.textContent = CONFIG.email); $('#att-adr').textContent = CONFIG.destNom+', '+CONFIG.destAdr;
+const K_RES = 'v2res-'+HOME.court, K_DEM = 'v2dem-'+HOME.court, K_LIEUX = 'v2lieux-'+HOME.court;
+
+/* ===================== DATES ===================== */
+const fmtShort = s => s.split('-').reverse().join('/');
+const dateDe = v => { const [y,m,j] = v.split('-').map(Number); return new Date(y, m-1, j); };
+const fmtLong = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('fr-BE',{weekday:'long'})+' '+pad(d)+'/'+pad(m)+'/'+y; };
+function paques(y){ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),j=((h+l-7*m+114)%31)+1; return new Date(y,mo-1,j); }
+const FER = {};
+function feriesAnnee(y){
+  if (FER[y]) return FER[y];
+  const o = {}, p = paques(y), plus = n => { const x = new Date(p); x.setDate(x.getDate()+n); return x; }, add = (d,n) => { o[iso(d)] = n; };
+  add(new Date(y,0,1),'Nouvel An'); add(plus(1),'Lundi de Pâques'); add(new Date(y,4,1),'Fête du Travail'); add(plus(39),'Ascension'); add(plus(50),'Lundi de Pentecôte');
+  add(new Date(y,6,21),'Fête nationale'); add(new Date(y,7,15),'Assomption'); add(new Date(y,10,1),'Toussaint'); add(new Date(y,10,11),'Armistice'); add(new Date(y,11,25),'Noël');
+  return FER[y] = o;
+}
+const ferie = s => s ? (feriesAnnee(Number(s.slice(0,4)))[s] || '') : '';
+const ouvrable = d => d.getDay()!==0 && d.getDay()!==6 && !ferie(iso(d));
+const minD = new Date(); minD.setHours(0,0,0,0);
+for (let n = 0; n < CONFIG.delaiOuvrables; ){ minD.setDate(minD.getDate()+1); if (ouvrable(minD)) n++; }
+minD.setDate(minD.getDate()+1);
+while (!ouvrable(minD)) minD.setDate(minD.getDate()+1);
+const MIN = iso(minD), TODAY = iso(new Date());
+$('#date').min = MIN;
+$('#bandeau').innerHTML = '📅 <b>Pour une nouvelle demande, il faut au moins '+CONFIG.delaiOuvrables+' jours ouvrables.</b> Premier jour possible : <b>'+fmtLong(MIN)+'</b>.<br>Plus tôt : téléphonez au <b>'+CONFIG.tel+'</b> ('+CONFIG.horaires+', message vocal accepté).';
+const JOURS_ABR = ['dim','lun','mar','mer','jeu','ven','sam'];
+const libDate = i => JOURS_ABR[dateDe(i).getDay()]+' '+fmtShort(i).slice(0,5);
+const hh = v => v ? v.replace(':','h') : '';
+function validBirth(s){
+  const m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/); if (!m) return false;
+  const d=+m[1], mo=+m[2], y=+m[3], dt=new Date(y,mo-1,d);
+  return dt.getFullYear()===y && dt.getMonth()===mo-1 && dt.getDate()===d && y>=1900 && dt<new Date();
+}
+
+/* ===================== MÉDECINS ===================== */
+const TITRES = /^(Dr|Pr|Mme|M\.|Ph)$/;
+function splitNom(full){
+  const w = full.trim().split(/\s+/);
+  const titre = TITRES.test(w[0]) ? w.shift() : '';
+  const up = w.filter(x => /[A-ZÀ-Ý]/.test(x) && x===x.toUpperCase() && x.replace(/[^A-Za-zÀ-ÿ]/g,'').length>1);
+  return { titre, nom: up.length ? up.join(' ') : w[w.length-1] };
+}
+function indexMed(h){
+  if (h._idx) return h._idx;
+  const idx = {};
+  Object.keys(h.services).forEach(sv => h.services[sv].forEach(full => {
+    const { titre, nom } = splitNom(full);
+    const e = idx[nom] || (idx[nom] = { titre, services: [] });
+    if (e.titre!=='Dr' && titre==='Dr') e.titre = titre;
+    if (!e.services.includes(sv)) e.services.push(sv);
+  }));
+  Object.values(idx).forEach(e => e.services.sort((a,b)=>a.localeCompare(b,'fr')));
+  return (h._idx = idx);
+}
+const tousServices = h => Object.keys(h.services).sort((a,b)=>a.localeCompare(b,'fr'));
+const labelMed = (nom, e) => (e.titre && e.titre!=='Dr' && e.titre!=='Pr') ? nom+' ('+e.titre+')' : nom;
+
+/* ===================== LISTE DE SUGGESTIONS ===================== */
+function suggest(input, getItems, onPick){
+  const box = document.createElement('div'); box.className = 'sug'; box.hidden = true;
+  input.parentNode.appendChild(box);
+  const show = () => {
+    const q = norm(input.value), items = getItems();
+    const out = []; let head = null;
+    items.forEach(it => { if (it.head){ head = it.head; return; } if (!q || norm(it.v+' '+(it.cherche||'')).includes(q)){ if (head){ out.push({ head }); head = null; } out.push(it); } });
+    box.innerHTML = '';
+    out.slice(0, 40).forEach(it => {
+      if (it.head){ const h = document.createElement('div'); h.className = 'head'; h.textContent = it.head; box.appendChild(h); return; }
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = it.v;
+      b.addEventListener('mousedown', e => e.preventDefault());
+      b.addEventListener('click', () => { input.value = it.v; box.hidden = true; if (onPick) onPick(it); input.dispatchEvent(new Event('change', { bubbles:true })); });
+      box.appendChild(b);
+    });
+    box.hidden = !out.length;
+  };
+  input.addEventListener('input', show); input.addEventListener('focus', () => { show(); setTimeout(() => input.scrollIntoView({ block:'center' }), 250); });
+  input.addEventListener('blur', () => setTimeout(() => { box.hidden = true; }, 150));
+}
+
+/* ===================== DESTINATION ===================== */
+const lireLieux = () => lire(K_LIEUX, []);
+const curHop = () => { const n = norm($('#dest').value); return n ? HOPITAUX.find(h => norm(h.nom)===n) || null : null; };
+const curSimple = () => { const n = norm($('#dest').value); return n ? HOP_SIMPLES.find(h => norm(h.nom)===n) || null : null; };
+const curLieu = () => { const n = norm($('#dest').value); return n ? lireLieux().find(l => norm(l.nom)===n) || null : null; };
+const destVide = () => !$('#dest').value.trim();
+const estAutre = () => !destVide() && !curHop() && !curSimple();
+suggest($('#dest'), () => {
+  const o = [{ head:'Hôpitaux Vivalia' }].concat(HOPITAUX.map(h => ({ v:h.nom, cherche:h.adresse })));
+  ['Liège','Namur','Bruxelles'].forEach(g => { o.push({ head:g }); HOP_SIMPLES.filter(x => x.groupe===g).forEach(x => o.push({ v:x.nom, cherche:x.adresse })); });
+  HOP_SIMPLES.filter(x => x.groupe==='Vivalia').forEach(x => o.splice(HOPITAUX.length+1, 0, { v:x.nom, cherche:x.adresse }));
+  const l = lireLieux(); if (l.length){ o.push({ head:'Lieux déjà utilisés' }); l.forEach(x => o.push({ v:x.nom, cherche:x.spec+' '+x.adresse })); }
+  return o;
+}, it => { const l = lireLieux().find(x => x.nom===it.v); if (l){ $('#dest').value = l.nom; $('#spec').value = l.spec||''; $('#adr').value = l.adresse||''; } });
+
+/* ===================== ÉTAT DU FORMULAIRE ===================== */
+const type = () => radio('type') || 'consult';
+const typeActif = () => curHop() ? type() : 'consult';
+let choix = '';   /* choix dans une liste de pastilles (examen, soin, type onco, motif urgences) */
+let motif = '';
+const MOB_LBL = { valide:'Valide (marche seul)', devant:"Chaise roulante - peut s'asseoir devant", chaise:'Chaise roulante', deamb:'Déambulateur', beq:'Béquilles / canne', autre:'Autre' };
+
+function pastilles(box, liste, cur, onSel, aussiAutre){
+  box.innerHTML = '';
+  liste.concat(aussiAutre ? ['Autre…'] : []).forEach(x => {
+    const l = document.createElement('label'); l.className = 'tile sm';
+    l.innerHTML = '<input type="radio" name="p-'+box.id+'" value="'+esc(x)+'"><span>'+esc(x)+'</span>';
+    if (x===cur) l.querySelector('input').checked = true;
+    l.querySelector('input').addEventListener('change', () => onSel(x));
+    box.appendChild(l);
+  });
+}
+function majTout(){
+  const t = typeActif(), hop = curHop(), simple = curSimple(), autre = estAutre();
+  $('#autre-box').hidden = !autre;
+  $('#type-box').hidden = !hop;
+  $('#consult-box').hidden = !(t==='consult' && !autre && !destVide());
+  $('#med-box').hidden = false;   /* hôpital Vivalia : médecin de la liste ; autre hôpital : texte libre */
+  $('#med-inconnu').closest('label').hidden = !hop;
+  $('#svc-box').hidden = false;
+  $('#heure-lbl').textContent = t==='urg' ? "Heure d'arrivée (facultatif)" : 'Heure du rendez-vous';
+  /* liste de pastilles selon le type */
+  const cb = $('#choix-box'), liste = { img:EXAMENS, inf:SOINS, onco:ONCO, urg:URG_MOTIFS }[t];
+  const titre = { img:"Type d'examen", inf:'Type de soins', onco:'Type de rendez-vous', urg:'Motif (facultatif)' }[t];
+  cb.hidden = !(hop && liste);
+  if (!cb.hidden){
+    if ($('#choix-lbl').dataset.t !== t){ choix = ''; $('#choix-lbl').dataset.t = t; $('#choix-txt').value = ''; pastilles($('#choix'), liste, '', x => { choix = x; majTout(); majPhrase(); }, t!=='urg'); }
+    $('#choix-lbl').textContent = titre;
+    $('#choix-autre').hidden = choix!=='Autre…';
+  } else { $('#choix-lbl').dataset.t = ''; choix = choix; }
+  /* pastilles « motif » (consultation) */
+  const mb = $('#motifs');
+  if (!mb.children.length) pastilles(mb, MOTIFS.map(m => m.v), '', x => { motif = x; majTout(); majPhrase(); });
+  /* précision (durée / transfert / examen / dialyse…) */
+  const m = MOTIFS.find(x => x.v===motif);
+  let ex = null;
+  if (t==='consult' && m && m.x) ex = EXTRA[m.x];
+  else if (hop && t==='img') ex = EXTRA.examen;
+  else if (hop && (t==='dia' || t==='onco' || t==='reva')) ex = EXTRA.duree;
+  $('#extra-box').hidden = !ex;
+  if (ex){ $('#extra-lbl').textContent = ex.lbl+(ex.req ? ' *' : ''); $('#extra').placeholder = ex.ph || ''; $('#extra-box').dataset.mail = ex.mail; $('#extra-box').dataset.req = ex.req ? '1' : ''; }
+  else { $('#extra').value = ''; $('#extra-box').dataset.mail = ''; $('#extra-box').dataset.req = ''; }
+  /* services proposés */
+  $('#svc-hint').textContent = hop ? '(facultatif – se remplit avec le médecin)' : '(facultatif)';
+  $('#f-haute').hidden = !$('#c-haute').checked;
+  const mob = radio('mob');
+  $('#mob-chaise').hidden = mob!=='chaise'; $('#f-mob-autre').hidden = mob!=='autre';
+  $('#f-accomp-qui').hidden = $('#accomp').value==='0';
+  $('#f-depart-adr').hidden = radio('depart')!=='autre';
+  $('#bim').hidden = !$('#premier').checked;
+  majBim(); majRec(); majDateMsg();
+}
+
+/* ===================== MÉDECIN / SERVICE ===================== */
+suggest($('#med'), () => { const h = curHop(); if (!h) return []; const idx = indexMed(h); return Object.keys(idx).sort((a,b)=>a.localeCompare(b,'fr')).map(k => ({ v:labelMed(k, idx[k]), k })); },
+  it => { const h = curHop(); if (!h) return; const e = indexMed(h)[it.k]; if (e && e.services.length===1) $('#svc').value = e.services[0]; $('#med-inconnu').checked = false; });
+suggest($('#svc'), () => { const h = curHop(); return h ? tousServices(h).map(v => ({ v })) : []; });
+$('#med-inconnu').addEventListener('change', () => { if ($('#med-inconnu').checked) $('#med').value = ''; });
+$('#med').addEventListener('input', () => { if ($('#med').value) $('#med-inconnu').checked = false; });
+function medInfo(){
+  const h = curHop(), raw = val('med'); if (!raw) return { type:'vide' };
+  const n = norm(raw).replace(/^(dr|pr|docteur|professeur)\.?\s+/, '');
+  if (h){ const idx = indexMed(h); const key = Object.keys(idx).find(k => norm(k)===n || norm(labelMed(k, idx[k]))===n); if (key) return { type:'med', key, e:idx[key] }; }
+  return { type:'libre', v:raw };
+}
+
+/* ===================== FICHES RÉSIDENTS (cet appareil) ===================== */
+const etoile = r => r.fixe===true || (r.fixe!==false && (r.u||[r.t]).filter(x => x > Date.now()-90*JOUR).length >= 3);
+const dernierUsage = r => Math.max.apply(null, (r.u||[r.t]).concat(r.vu||0));
+function lireFiches(){
+  const tous = lire(K_RES, []), l = tous.filter(x => etoile(x) || dernierUsage(x) > Date.now()-180*JOUR);
+  if (l.length!==tous.length) ecrire(K_RES, l);
+  return l.slice().sort((a,b) => (etoile(b)-etoile(a)) || (dernierUsage(b)-dernierUsage(a)));
+}
+const cleF = r => norm(r.nom+'|'+r.prenom);
+function majFiches(){
+  const l = lireFiches(), q = norm($('#fq').value);
+  $('#fiches-box').hidden = !l.length; $('#fq').hidden = l.length<=8;
+  const box = $('#fiches'); box.innerHTML = '';
+  l.filter(r => !q || l.length<=8 || norm(r.nom+' '+r.prenom).includes(q)).forEach(r => {
+    const d = document.createElement('div'); d.className = 'fiche';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'nom';
+    const t = r.last; const sub = t ? '↻ '+(t.dest||'')+(t.heure ? ' · '+hh(t.heure) : '') : '';
+    b.innerHTML = esc(r.nom+' '+r.prenom)+(sub ? '<small>'+esc(sub)+'</small>' : '');
+    b.addEventListener('click', () => appliquerFiche(r, true)); d.appendChild(b);
+    if (t){ const s = document.createElement('button'); s.type = 'button'; s.className = 'link'; s.textContent = 'personne seule'; s.style.fontSize = '.8em'; s.addEventListener('click', () => appliquerFiche(r, false)); d.appendChild(s); }
+    const e = document.createElement('button'); e.type = 'button'; e.className = 'ico'; e.textContent = etoile(r) ? '⭐' : '☆'; e.title = 'Habitué';
+    e.addEventListener('click', () => { majFiche(r, x => { x.fixe = !etoile(x); }); }); d.appendChild(e);
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'ico'; x.textContent = '✕'; x.title = 'Retirer';
+    x.addEventListener('click', () => { if (!confirm('Retirer '+r.nom+' '+r.prenom+' de la liste de cet appareil ?')) return; ecrire(K_RES, lire(K_RES, []).filter(y => cleF(y)!==cleF(r))); majFiches(); });
+    d.appendChild(x);
+    if (etoile(r) && dernierUsage(r) < Date.now()-60*JOUR && !(r.vu > Date.now()-60*JOUR)){
+      const p = document.createElement('div'); p.style.cssText = 'flex:1 1 100%;font-size:.85em;background:#fff8e1;border-radius:8px;padding:5px 8px';
+      p.append('Plus de demande depuis 2 mois – toujours là ? ');
+      const g = document.createElement('button'); g.type = 'button'; g.className = 'link'; g.textContent = 'Garder'; g.addEventListener('click', () => majFiche(r, y => { y.vu = Date.now(); }));
+      const rt = document.createElement('button'); rt.type = 'button'; rt.className = 'link'; rt.textContent = 'Retirer'; rt.addEventListener('click', () => x.click());
+      p.append(g, ' · ', rt); d.appendChild(p);
+    }
+    box.appendChild(d);
+  });
+}
+const majFiche = (r, fn) => { ecrire(K_RES, lire(K_RES, []).map(x => { if (cleF(x)===cleF(r)) fn(x); return x; })); majFiches(); };
+$('#fq').addEventListener('input', majFiches);
+
+function snapMob(){
+  return { mob: radio('mob'), elec: $('#c-elec').checked, large: $('#c-large').checked, haute: $('#c-haute').checked, hcm: $('#haute-cm').value, poids: $('#c-poids').checked,
+    mautre: val('mob-autre'), rem: val('mob-rem'), oxy: radio('oxy'), seul: radio('seul'), accomp: $('#accomp').value, aqui: val('accomp-qui') };
+}
+function snapTransport(){
+  return { dest: $('#dest').value.trim(), spec: val('spec'), adr: val('adr'), adrinc: $('#adr-inc').checked, type: type(), choix, choixTxt: val('choix-txt'), motif, med: val('med'), medInc: $('#med-inconnu').checked,
+    svc: val('svc'), extra: val('extra'), heure: $('#heure').value, trajet: radio('trajet'), depart: radio('depart'), dadr: val('depart-adr'), mat: val('materiel'), rem: val('remarques') };
+}
+function setRadio(name, v){ const e = document.querySelector('input[name="'+name+'"][value="'+String(v).replace(/"/g,'\\"')+'"]'); if (e){ e.checked = true; } return !!e; }
+function appliquerFiche(r, avecTransport){
+  $('#nom').value = r.nom; $('#prenom').value = r.prenom; $('#naiss').value = r.naiss || ''; $('#premier').checked = false;
+  const m = r.mob || {};
+  if (m.mob) setRadio('mob', m.mob); $('#c-elec').checked = !!m.elec; $('#c-large').checked = !!m.large; $('#c-haute').checked = !!m.haute; $('#haute-cm').value = m.hcm || ''; $('#c-poids').checked = !!m.poids;
+  $('#mob-autre').value = m.mautre || ''; $('#mob-rem').value = m.rem || ''; setRadio('oxy', m.oxy || 'NON');
+  $$('input[name="seul"]').forEach(x => { x.checked = !!m.seul && x.value===m.seul; }); $('#accomp').value = m.accomp || '0'; $('#accomp-qui').value = m.aqui || '';
+  if (avecTransport && r.last){
+    const t = r.last;
+    $('#dest').value = t.dest || ''; $('#spec').value = t.spec || ''; $('#adr').value = t.adr || ''; $('#adr-inc').checked = !!t.adrinc;
+    setRadio('type', t.type || 'consult'); majTout();
+    choix = t.choix || ''; if (choix){ const e = document.querySelector('#choix input[value="'+choix.replace(/"/g,'\\"')+'"]'); if (e) e.checked = true; }
+    $('#choix-txt').value = t.choixTxt || ''; motif = t.motif || ''; { const e = motif && document.querySelector('#motifs input[value="'+motif.replace(/"/g,'\\"')+'"]'); if (e) e.checked = true; }
+    $('#med').value = t.med || ''; $('#med-inconnu').checked = !!t.medInc; $('#svc').value = t.svc || ''; majTout(); $('#extra').value = t.extra || ''; $('#heure').value = t.heure || '';
+    if (t.trajet) setRadio('trajet', t.trajet); if (t.depart) setRadio('depart', t.depart); $('#depart-adr').value = t.dadr || ''; $('#materiel').value = t.mat || ''; $('#remarques').value = t.rem || '';
+  }
+  majTout(); majPhrase();
+  toast(avecTransport && r.last ? 'Même demande que la dernière fois : choisissez la DATE, puis vérifiez.' : 'Résident rempli : complétez le transport.');
+  $('#s2').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+function sauverFiche(){
+  const nom = val('nom').toUpperCase(), prenom = val('prenom'); if (!nom || !prenom) return;
+  const tous = lire(K_RES, []), ancien = tous.find(x => cleF(x)===cleF({ nom, prenom }));
+  const u = ((ancien && (ancien.u||[ancien.t])) || []).concat(Date.now()).filter(x => x > Date.now()-365*JOUR).slice(-12);
+  const t = snapTransport(), r = { nom, prenom, naiss: val('naiss'), mob: snapMob(), t: Date.now(), u, last: t };
+  if (ancien && ancien.fixe!==undefined) r.fixe = ancien.fixe;
+  let l = [r].concat(tous.filter(x => cleF(x)!==cleF(r)));
+  while (l.length > 40){ const i = l.map((x,k) => k).reverse().find(k => !etoile(l[k])); l.splice(i===undefined ? l.length-1 : i, 1); }
+  ecrire(K_RES, l);
+  if (estAutre()){ const lieux = lireLieux().filter(x => norm(x.nom)!==norm(t.dest)); lieux.unshift({ nom:t.dest, spec:t.spec, adresse:t.adr }); ecrire(K_LIEUX, lieux.slice(0, 40)); }
+}
+
+/* ===================== DEMANDEUR ===================== */
+function initDem(){
+  const d = lire(K_DEM, null); $('#dem-tel').value = HOME.tel;
+  if (d && d.nom){ $('#dem-nom').value = d.nom; $('#dem-fonction').value = d.fonction || ''; if (d.tel) $('#dem-tel').value = d.tel;
+    $('#dem-txt').textContent = 'Demande faite par '+d.nom+(d.fonction ? ' ('+d.fonction+')' : '')+' – '+$('#dem-tel').value;
+    $('#dem-resume').hidden = false; $('#dem-champs').hidden = true; }
+}
+$('#dem-changer').addEventListener('click', () => { $('#dem-resume').hidden = true; $('#dem-champs').hidden = false; $('#dem-nom').focus(); });
+
+/* ===================== BIM ===================== */
+const vignOk = () => /^\d{3}\/\d{3}$/.test($('#vign').value);
+const etatBim = () => { if (!vignOk()) return ''; const v = $('#vign').value, n = (v[2]==='1'?1:0)+(v[6]==='1'?1:0); return n===2 ? 'bim' : n===0 ? 'non' : 'verif'; };
+function majBim(){
+  const e = etatBim(), box = $('#bim-res');
+  $('#bim-att').hidden = e==='non';
+  box.textContent = e==='bim' ? "→ BIM probable d'après la vignette." : e==='non' ? "→ Pas BIM d'après la vignette." : e==='verif' ? '⚠ Vérifiez la vignette : le 3e et le 6e chiffre devraient être identiques.' : '';
+}
+$('#vign').addEventListener('input', () => { const d = $('#vign').value.replace(/\D/g,'').slice(0,6); $('#vign').value = d.length>3 ? d.slice(0,3)+'/'+d.slice(3) : d; majBim(); });
+const texteBim = () => {
+  const att = ' - ATTESTATION de la mutuelle à envoyer au plus vite (sans elle, pas de réduction BIM)', e = etatBim(), v = $('#vign').value;
+  return e==='bim' ? 'BIM probable (vignette '+v+')'+att : e==='non' ? "Pas BIM d'après la vignette "+v : e==='verif' ? 'Statut BIM à vérifier - vignette '+v+att : 'Statut BIM à confirmer'+att;
+};
+$('#naiss').addEventListener('input', () => { const d = $('#naiss').value.replace(/\D/g,'').slice(0,8); $('#naiss').value = d.length>4 ? d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4) : d.length>2 ? d.slice(0,2)+'/'+d.slice(2) : d; });
+
+/* ===================== RÉPÉTITION ===================== */
+const recKind = () => { const t = typeActif(); return curHop() && (t==='dia' || t==='onco' || t==='reva') ? t : ''; };
+const samediOk = () => recKind()==='dia' || recKind()==='onco';
+const recJours = () => $$('#rec-jours input').filter(c => c.checked).map(c => Number(c.value));
+function construireJours(){
+  const b = $('#rec-jours'); if (b.children.length) return;
+  [1,2,3,4,5,6].forEach(n => { const l = document.createElement('label'); l.className = 'tile sm'; l.dataset.j = n; l.innerHTML = '<input type="checkbox" value="'+n+'"><span>'+JOURS_ABR[n]+'.</span>'; l.querySelector('input').addEventListener('change', () => { majRec(); majPhrase(); }); b.appendChild(l); });
+}
+function recDates(){
+  const d0 = $('#date').value, fin = $('#rec-fin').value, jours = recJours(), pas = Number($('#rec-rythme').value);
+  if (!recKind() || !$('#c-rec').checked || !d0 || !fin || fin <= d0 || !jours.length) return [];
+  const a = dateDe(d0), z = dateDe(fin), out = [d0];
+  const lundi = d => { const x = new Date(d); x.setDate(x.getDate() - ((x.getDay()+6) % 7)); x.setHours(0,0,0,0); return x; };
+  const l0 = lundi(a);
+  for (let x = new Date(a); x <= z; x.setDate(x.getDate()+1)){
+    const i = iso(x); if (i===d0 || !jours.includes(x.getDay())) continue;
+    if (Math.round((lundi(x) - l0) / (7*86400000)) % pas === 0) out.push(i);
+  }
+  return out.sort();
+}
+let recVu = '';
+function majRec(){
+  const k = recKind(); construireJours();
+  $('#rec-box').hidden = !k;
+  if (k && recVu!==k){ recVu = k; if (k==='dia') $('#c-rec').checked = true; }
+  if (!k){ recVu = ''; $('#c-rec').checked = false; }
+  const on = !!k && $('#c-rec').checked; $('#rec').hidden = !on;
+  if (!on){ $('#rec-res').textContent = ''; return; }
+  $$('#rec-jours label').forEach(l => { l.hidden = l.dataset.j==='6' && !samediOk(); if (l.hidden) l.querySelector('input').checked = false; });
+  $('#rec-rythme-box').hidden = k!=='dia'; if (k!=='dia') $('#rec-rythme').value = '1';
+  $('#rec-fin-hint').textContent = k==='dia' ? '(3 mois au maximum)' : '(2 semaines au maximum)';
+  const d0 = $('#date').value;
+  if (d0 && !recJours().length){ const c = $$('#rec-jours input').find(x => Number(x.value)===dateDe(d0).getDay()); if (c && !c.closest('[hidden]')) c.checked = true; }
+  const l = recDates();
+  $('#rec-res').textContent = l.length ? '→ '+l.length+' transport'+(l.length>1?'s':'')+', du '+fmtLong(l[0])+' au '+fmtLong(l[l.length-1])+(l.some(i => ferie(i)) ? '  ⚠ Jour férié dans la série' : '') : (d0 ? '' : "Choisissez d'abord la date du transport.");
+}
+const ferNote = l => { const f = l.filter(i => ferie(i)); return f.length ? '\nJour(s) férié(s) dans la série : '+f.map(i => libDate(i)+' ('+ferie(i)+')').join(', ')+' - à confirmer' : ''; };
+function texteRec(){
+  const l = recDates(); if (!l.length) return '';
+  const k = recKind(), fin = fmtShort(l[l.length-1]), h = $('#heure').value;
+  if (k==='dia'){
+    const j = recJours(), qui = j.length>=5 && !j.includes(6) ? 'tous les jours ouvrables' : j.map(n => JOURS_ABR[n]).join(' - ');
+    const rythme = { 1:'chaque semaine', 2:'toutes les 2 semaines', 3:'toutes les 3 semaines' }[$('#rec-rythme').value];
+    return 'RÉPÉTITION : '+qui+(h ? ' à '+hh(h) : '')+', '+rythme+', du '+fmtShort(l[0])+' au '+fin+' ('+l.length+' transports)'+ferNote(l);
+  }
+  return 'RÉPÉTITION (heure par date) :\n'+l.map(i => libDate(i)+' : '+hh(h)).join('\n')+ferNote(l);
+}
+
+/* ===================== TEXTE DU RENDEZ-VOUS ===================== */
+function nomLieu(){ const h = curHop() || curSimple() || curLieu(); return h ? h.nom : $('#dest').value.trim(); }
+function exTxt(){ const e = val('extra'), m = $('#extra-box').dataset.mail; return e && !$('#extra-box').hidden ? e : ''; }
+function rdvTexte(){
+  if (estAutre()) return nomLieu()+(val('spec') ? ' ('+val('spec')+')' : '');
+  const t = typeActif(), hop = curHop(), ex = exTxt(), pre = $('#extra-box').dataset.mail;
+  const lib = choix==='Autre…' ? val('choix-txt') : choix;
+  if (!hop){
+    const parts = [], nomMed = val('med'), svc = val('svc');
+    parts.push(nomMed ? nomMed+(svc ? ' ('+svc+')' : '') : svc);
+    if (motif) parts.push(motif+(ex ? ' ('+pre+ex+')' : ''));
+    return parts.filter(Boolean).join(' – ');
+  }
+  if (t==='img') return lib+(ex ? ' ('+ex+')' : '');
+  if (t==='dia' || t==='reva' || t==='onco'){ const base = t==='dia' ? 'Dialyse' : t==='reva' ? 'Revalidation' : ONCO_NOM+(lib ? ' ('+lib+')' : ''); return base+(ex ? ' ('+EXTRA.duree.mail+ex+')' : ''); }
+  if (t==='inf') return 'Soins infirmiers'+(lib ? ' ('+lib+')' : '');
+  if (t==='urg') return 'Urgences'+(lib && lib!=='Autre…' ? ' – '+lib : '');
+  const parts = [], svc = val('svc'); if (svc) parts.push(svc);
+  const mi = medInfo();
+  if (mi.type==='med') parts.push((mi.e.titre ? mi.e.titre+' ' : '')+mi.key); else if (mi.type==='libre') parts.push(mi.v); else if ($('#med-inconnu').checked) parts.push('Médecin inconnu');
+  if (motif) parts.push(motif+(ex ? ' ('+pre+ex+')' : ''));
+  return parts.join(' – ');
+}
+
+/* ===================== VALIDATION ===================== */
+let errors = [];
+const err = (id, msg) => errors.push({ id, msg });
+function validate(){
+  errors = [];
+  if (!val('nom')) err('nom', 'Indiquez le NOM du résident.');
+  if (!val('prenom')) err('prenom', 'Indiquez le prénom du résident.');
+  if (!val('naiss')) err('naiss', "Indiquez la date de naissance (elle figure sur la carte d'identité du résident).");
+  else if (!validBirth(val('naiss'))) err('naiss', 'Date incorrecte. Format attendu : JJ/MM/AAAA, par exemple 05/03/1938.');
+  if ($('#premier').checked && $('#vign').value && !vignOk()) err('vign', 'Recopiez les 6 chiffres de la vignette (ex. 110/110), ou laissez le champ vide.');
+  const mob = radio('mob');
+  if (!mob) err('mob', 'Choisissez comment le résident se déplace.');
+  else if (mob==='autre' && !val('mob-autre')) err('mob-autre', 'Précisez la mobilité.');
+  else if (mob==='chaise' && $('#c-haute').checked){ const v = Number($('#haute-cm').value); if ($('#haute-cm').value==='' || !(v>=60 && v<=200)) err('haute-cm', 'Indiquez la hauteur en cm (entre 60 et 200).'); }
+  const date = $('#date').value, k = recKind();
+  if (!date) err('date', 'Choisissez la date du transport.');
+  else {
+    const w = dateDe(date).getDay();
+    if (w===0 || (w===6 && !samediOk())) err('date', samediOk() ? 'Pas de transport le dimanche.' : "Pas de transport le week-end (samedi possible pour la dialyse et l'oncologie).");
+    else if (ferie(date) && k!=='dia') err('date', 'Jour férié ('+ferie(date)+') : choisissez un autre jour, ou téléphonez au '+CONFIG.tel+' ('+CONFIG.horaires+').');
+    else if (date < MIN) err('date', 'Délai trop court : au plus tôt le '+fmtLong(MIN)+'. Plus tôt, téléphonez au '+CONFIG.tel+' ('+CONFIG.horaires+').');
+  }
+  if (destVide()) err('dest', 'Indiquez où va le résident.');
+  const hop = curHop(), t = typeActif();
+  if (estAutre()){ if (!val('adr')) err('adr', $('#adr-inc').checked ? 'Indiquez au moins la localité.' : "Indiquez l'adresse complète (ou cochez « Je ne connais pas l'adresse »)."); }
+  if (!destVide()){
+    if (!$('#heure').value && t!=='urg') err('heure', "Indiquez l'heure du rendez-vous.");
+    if (!estAutre()){
+      const lib = choix==='Autre…' ? val('choix-txt') : choix;
+      if (hop && (t==='img' || t==='inf' || t==='onco') && !lib) err('choix-box', { img:"Choisissez le type d'examen.", inf:'Choisissez le type de soins.', onco:'Choisissez le type de rendez-vous.' }[t]);
+      if (t==='consult'){
+        if (hop && !val('med') && !$('#med-inconnu').checked) err('med', 'Tapez le nom du médecin, ou cochez « Je ne connais pas le médecin ».');
+        if (!motif) err('motifs', 'Choisissez le motif.');
+        if ($('#extra-box').dataset.req && !val('extra')) err('extra', 'Cette information est obligatoire pour ce motif.');
+      }
+    }
+  }
+  if (k && $('#c-rec').checked){
+    const j = recJours(), fin = $('#rec-fin').value;
+    if (!j.length) err('rec-jours', 'Cochez au moins un jour.');
+    else if (date && !j.includes(dateDe(date).getDay())) err('rec-jours', 'La première date doit tomber un des jours cochés.');
+    if (!fin) err('rec-fin', 'Indiquez la date de fin.');
+    else if (date && fin <= date) err('rec-fin', 'La date de fin doit être après la première date.');
+    else if (date){ const lim = dateDe(date); if (k==='dia') lim.setMonth(lim.getMonth()+3); else lim.setDate(lim.getDate()+14);
+      if (dateDe(fin) > lim) err('rec-fin', 'Au-delà de '+(k==='dia' ? '3 mois' : '2 semaines')+', téléphonez au '+CONFIG.tel+' ('+CONFIG.horaires+').'); }
+  }
+  if (radio('depart')==='autre' && !val('depart-adr')) err('depart-adr', "Indiquez l'adresse de prise en charge.");
+  if (!val('dem-nom')) err('dem-nom', 'Indiquez votre prénom.');
+  if (!val('dem-tel')) err('dem-tel', 'Indiquez un numéro pour vous joindre.'); else if (val('dem-tel').replace(/\D/g,'').length < 9) err('dem-tel', 'Ce numéro semble incomplet.');
+  return !errors.length;
+}
+function montrerErreurs(){
+  $$('.bad').forEach(e => e.classList.remove('bad')); $$('.msg.e').forEach(e => e.remove());
+  const box = $('#errs'); box.hidden = false; box.innerHTML = '<b>À corriger :</b><br>'+errors.map(e => '• <a href="#" data-id="'+e.id+'">'+esc(e.msg)+'</a>').join('<br>');
+  errors.forEach(e => { const el = $('#'+e.id); if (!el) return; el.classList.add('bad'); const m = document.createElement('div'); m.className = 'msg e'; m.textContent = e.msg; (el.closest('.rel') || el).insertAdjacentElement('afterend', m); });
+  if ($('#dem-champs').hidden && errors.some(e => e.id.startsWith('dem-'))){ $('#dem-resume').hidden = true; $('#dem-champs').hidden = false; }
+  aller(errors[0].id);
+}
+function aller(id){ const el = $('#'+id); if (!el) return; el.scrollIntoView({ behavior:'smooth', block:'center' }); setTimeout(() => { try { const ae = document.activeElement; if (!ae || ae===document.body || ae.tagName==='BUTTON' || ae.tagName==='A') el.focus({ preventScroll:true }); } catch(e){} }, 300); }
+$('#errs').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); aller(a.dataset.id); });
+function effacerErr(e){ const t = e.target; if (t.classList) t.classList.remove('bad'); const m = t.closest('.rel') ? t.closest('.rel').nextElementSibling : t.nextElementSibling; if (m && m.classList.contains('e')) m.remove(); if (!$$('.msg.e').length) $('#errs').hidden = true; }
+
+/* ===================== MAIL ===================== */
+function build(){
+  const nom = val('nom').toUpperCase(), prenom = val('prenom'), date = $('#date').value, mob = radio('mob');
+  const L = [], T = t => { L.push(''); L.push(t); }, nouveau = $('#premier').checked, autre = estAutre();
+  const b = [];
+  if (mob==='valide') b.push(MOB_LBL.valide); if (mob==='devant') b.push(MOB_LBL.devant);
+  if (mob==='chaise'){ b.push('Chaise roulante'); if ($('#c-elec').checked) b.push('chaise électrique'); if ($('#c-large').checked) b.push('chaise large'); if ($('#c-haute').checked) b.push('chaise haute '+$('#haute-cm').value+' cm'); if ($('#c-poids').checked) b.push('plus de 100 kg'); }
+  if (mob==='deamb') b.push(MOB_LBL.deamb); if (mob==='beq') b.push(MOB_LBL.beq); if (mob==='autre') b.push('Autre : '+val('mob-autre'));
+  if (radio('oxy')==='OUI') b.push('OXYGÈNE portatif');
+  L.push('DEMANDE DE TRANSPORT NON URGENT');
+  T('RÉSIDENT');
+  L.push(nom+' '+prenom+', né(e) le '+val('naiss')+(nouveau ? ' (nouveau résident)' : ''));
+  const manque = nouveau && !val('fac-info') ? ['facturation (qui paie, adresse)'] : [];
+  if (manque.length) L.push('(!) DONNÉES MANQUANTES : '+manque.join(', ')+'. À transmettre dès que possible par la maison de repos.');
+  L.push(b.join(' - '));
+  if (val('mob-rem')) L.push('Remarque mobilité : '+val('mob-rem'));
+  if (radio('seul')==='Non') L.push("NE PEUT PAS rester seul(e) en salle d'attente");
+  const acc = $('#accomp').value; if (acc!=='0') L.push('Accompagnant'+(acc==='1' ? '' : 's')+' : '+acc+(val('accomp-qui') ? ' ('+val('accomp-qui')+')' : ''));
+  T('RENDEZ-VOUS');
+  const jour = fmtLong(date); L.push(jour.charAt(0).toUpperCase()+jour.slice(1)+' - '+radio('trajet'));
+  const rec = texteRec(); if (rec) L.push(rec);
+  if (radio('depart')==='autre') L.push('Départ : '+val('depart-adr'));
+  const h = $('#heure').value, texte = rdvTexte();
+  if (autre) L.push(hh(h)+' : '+texte+' - '+val('adr')+($('#adr-inc').checked ? ' (ADRESSE A COMPLETER PAR LA CROIX-ROUGE)' : ''));
+  else { L.push(nomLieu()); L.push((h ? hh(h) : 'Dès que possible')+' : '+texte); }
+  if (val('materiel') || val('remarques')){ T('INFORMATIONS'); if (val('materiel')) L.push('Matériel : '+val('materiel')); if (val('remarques')) L.push(val('remarques')); }
+  if (nouveau){
+    T('FACTURATION (nouveau résident)'); const F = t => L.push('     '+t);
+    F(texteBim());
+    if (val('fac-info')) F(val('fac-info')); else F('Informations de facturation : à communiquer par la maison de repos');
+  }
+  T('DEMANDÉ PAR');
+  L.push(val('dem-nom')+(val('dem-fonction') ? ' ('+val('dem-fonction')+')' : '')+' - '+HOME.nom+' - '+val('dem-tel'));
+  const simple = t => t.replace(/ – /g,' - ').replace(/–/g,'-').replace(/→/g,'->').replace(/⚠/g,'(!)');
+  return { subject: simple((manque.length ? '[À COMPLÉTER] ' : '')+'Demande de transport – '+nom+' '+prenom+' – '+fmtShort(date)+' – '+HOME.nom), body: simple(L.join('\n')) };
+}
+
+/* ===================== PHRASE DU BAS ===================== */
+function majPhrase(){
+  const p = [], v = (txt, vide) => txt ? '<b>'+esc(txt)+'</b>' : '<span class="vide">'+vide+'</span>';
+  const nom = (val('prenom')+' '+val('nom').toUpperCase()).trim(), d = $('#date').value;
+  p.push('Transport pour '+v(nom, 'le résident'));
+  p.push('le '+v(d ? fmtLong(d) : '', 'date'));
+  p.push('à '+v($('#heure').value ? hh($('#heure').value) : '', 'heure'));
+  p.push('vers '+v(destVide() ? '' : nomLieu(), 'destination'));
+  $('#phrase').innerHTML = p.join(' ');
+}
+
+/* ===================== ÉVÉNEMENTS ===================== */
+document.addEventListener('input', e => { effacerErr(e); majPhrase(); });
+document.addEventListener('change', e => {
+  effacerErr(e);
+  if (e.target.name==='type'){ choix = ''; motif = ''; $$('#motifs input').forEach(x => x.checked = false); }
+  majTout(); majPhrase();
+});
+function majDateMsg(){
+  const d = $('#date').value, m = $('#date-msg'); m.hidden = true; if (!d) return;
+  const w = dateDe(d).getDay();
+  if (ferie(d) && recKind()!=='dia') m.textContent = 'Jour férié : '+ferie(d);
+  else if (w===0 || (w===6 && !samediOk())) m.textContent = 'Week-end : pas de transport'+(w===6 ? ' (sauf samedi pour dialyse et oncologie)' : '')+'.';
+  else if (d < MIN) m.textContent = 'Trop tôt : au plus tôt le '+fmtLong(MIN)+'. Plus tôt : '+CONFIG.tel;
+  else return;
+  m.hidden = false;
+}
+$('#date').addEventListener('change', majDateMsg);
+let current = null, envoye = false;
+$('#btn-verif').addEventListener('click', () => {
+  if (!validate()) return montrerErreurs();
+  $('#errs').hidden = true; current = build();
+  if (!$('#dem-champs').hidden || true) ecrire(K_DEM, { nom: val('dem-nom'), fonction: val('dem-fonction'), tel: val('dem-tel') });
+  $('#recap-sujet').textContent = current.subject; $('#recap-corps').textContent = current.body;
+  $('#form').hidden = true; $('#barre').hidden = true; $('#recap').hidden = false; $('#apres').hidden = true; window.scrollTo(0, 0);
+});
+$('#btn-edit').addEventListener('click', () => { $('#recap').hidden = true; $('#form').hidden = false; $('#barre').hidden = false; window.scrollTo(0, 0); });
+$('#btn-mail').addEventListener('click', () => {
+  try { navigator.clipboard.writeText(current.body).catch(() => {}); } catch(e){}
+  const base = 'mailto:'+CONFIG.email+'?'+(HOME.cc ? 'cc='+HOME.cc.split(',').map(encodeURIComponent).join(',')+'&' : '')+'subject='+encodeURIComponent(current.subject)+'&body=';
+  let url = base+encodeURIComponent(current.body.replace(/\n/g, '\r\n'));
+  const long = url.length > CONFIG.mailMax;
+  if (long) url = base+encodeURIComponent('>>> Cliquez ici puis appuyez sur Ctrl + V pour coller la demande <<<\r\n\r\n');
+  sauverFiche(); envoye = true;
+  window.location.href = url;
+  $('#apres-long').hidden = !long; $('#apres').hidden = false;
+  setTimeout(() => $('#apres').scrollIntoView({ behavior:'smooth', block:'start' }), 300);
+});
+$('#btn-copy').addEventListener('click', () => { try { navigator.clipboard.writeText(current.body).then(() => toast('Texte copié.'), () => toast('Copie impossible : sélectionnez le texte.')); } catch(e){ toast('Copie impossible : sélectionnez le texte.'); } });
+$('#btn-nouvelle').addEventListener('click', () => location.reload());
+$('#effacer').addEventListener('click', () => { if (!confirm('Effacer TOUTES les données retenues sur cet appareil (résidents, lieux, prénom) ?\n\nCela ne change rien aux mails déjà envoyés.')) return; [K_RES, K_DEM, K_LIEUX].forEach(k => { try { localStorage.removeItem(k); } catch(e){} }); location.reload(); });
+$('#lien-complet').addEventListener('click', e => { e.preventDefault(); location.href = 'test.html'+location.search; });
+window.addEventListener('beforeunload', e => { if (!envoye && (val('nom') || val('prenom'))){ e.preventDefault(); e.returnValue = ''; } });
+
+/* la barre du bas se cache pendant la saisie (elle masquerait les listes et le clavier) */
+document.addEventListener('focusin', e => { if (e.target.closest && e.target.closest('.rel')) $('#barre').style.display = 'none'; });
+document.addEventListener('focusout', () => setTimeout(() => { if (!(document.activeElement && document.activeElement.closest && document.activeElement.closest('.rel'))) $('#barre').style.display = ''; }, 200));
+initDem(); majFiches(); majTout(); majPhrase();
+})();
+</script>
+</body>
+</html>
