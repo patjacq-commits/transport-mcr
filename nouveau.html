@@ -103,7 +103,7 @@ footer{max-width:760px;margin:0 auto;padding:6px 14px 20px;color:var(--muted);fo
   <p><b>Nouvelle demande</b> (au moins 5 jours ouvrables avant le transport) :</p>
   <ol>
     <li><b>Pour qui ?</b> touchez le nom du résident dans la liste (s'il est déjà venu), ou tapez son nom. Choisissez comment il se déplace.</li>
-    <li><b>Où et quand ?</b> choisissez la date, tapez le lieu (ex. « Libra »), puis l'heure. Une fois le rendez-vous complété, l'appli propose d'en <b>ajouter un autre</b> le même jour (même lieu ou autre adresse).</li>
+    <li><b>Où et quand ?</b> choisissez la date, choisissez <b>Hôpital</b> (liste déroulante) ou <b>Adresse privée</b> (nom du médecin ou cabinet, adresse, service : vos adresses déjà utilisées sont proposées, sinon tapez-en une nouvelle), puis l'heure. Une fois le rendez-vous complété, l'appli propose d'en <b>ajouter un autre</b> le même jour (même lieu ou autre adresse).</li>
     <li><b>Trajet</b>, puis <b>votre prénom</b> et votre téléphone.</li>
     <li>Appuyez sur <b>Vérifier ma demande</b>, relisez, puis <b>Envoyer</b> : votre messagerie s'ouvre avec le mail prêt. Il reste à l'envoyer.</li>
   </ol>
@@ -764,9 +764,9 @@ function suggest(input, getItems, onPick){
     const out = []; let head = null;
     items.forEach(it => { if (it.head){ head = it.head; return; } if (!q || norm(it.v+' '+(it.cherche||'')).includes(q)){ if (head){ out.push({ head }); head = null; } out.push(it); } });
     box.innerHTML = '';
-    out.slice(0, 40).forEach(it => {
+    out.slice(0, 70).forEach(it => {
       if (it.head){ const h = document.createElement('div'); h.className = 'head'; h.textContent = it.head; box.appendChild(h); return; }
-      const b = document.createElement('button'); b.type = 'button'; b.textContent = it.v;
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = it.v; if (it.sub){ const sm = document.createElement('small'); sm.textContent = it.sub; sm.style.cssText = 'display:block;font-size:.8em;opacity:.7'; b.appendChild(sm); }
       b.addEventListener('mousedown', e => e.preventDefault());
       b.addEventListener('click', () => { input.value = it.v; box.hidden = true; if (onPick) onPick(it); fire(input); });
       box.appendChild(b);
@@ -778,6 +778,7 @@ function suggest(input, getItems, onPick){
   input.addEventListener('blur', () => setTimeout(() => { box.hidden = true; }, 150));
 }
 const lireLieux = () => lire(K_LIEUX, []);
+function listeHop(){ return listeDest().filter(x => x.head ? x.head!=='Lieux déjà utilisés' : true).filter((x, i, a) => !(x.head && a[i+1] && a[i+1].head)); }
 function listeDest(){
   const o = [{ head:'Hôpitaux Vivalia' }].concat(HOPITAUX.map(h => ({ v:h.nom, cherche:h.adresse })));
   HOP_SIMPLES.filter(x => x.groupe==='Vivalia').forEach(x => o.push({ v:x.nom, cherche:x.adresse }));
@@ -792,11 +793,12 @@ const blocs = () => Array.from(rdvBox.children);
 const Q = (d, s) => d.querySelector(s);
 const meme = d => { const i = blocs().indexOf(d); if (i<=0) return false; const r = Q(d, 'input[name="meme-'+d.dataset.k+'"]:checked'); return !r || r.value==='oui'; };
 const src = d => meme(d) ? src(blocs()[blocs().indexOf(d)-1]) : d;
-const destTxt = d => Q(src(d), '.dest').value.trim();
-const hopD = d => { const n = norm(destTxt(d)); return n ? HOPITAUX.find(h => norm(h.nom)===n) || null : null; };
-const simpleD = d => { const n = norm(destTxt(d)); return n ? HOP_SIMPLES.find(h => norm(h.nom)===n) || null : null; };
+const kindD = d => { const r = src(d).querySelector('input[name="kind-'+src(d).dataset.k+'"]:checked'); return r ? r.value : ''; };
+const destTxt = d => { const sd = src(d), k = kindD(d); return k==='hop' ? Q(sd, '.dest').value.trim() : k==='priv' ? Q(sd, '.pnom').value.trim() : ''; };
+const hopD = d => { if (kindD(d)!=='hop') return null; const n = norm(destTxt(d)); return n ? HOPITAUX.find(h => norm(h.nom)===n) || null : null; };
+const simpleD = d => { if (kindD(d)!=='hop') return null; const n = norm(destTxt(d)); return n ? HOP_SIMPLES.find(h => norm(h.nom)===n) || null : null; };
 const videD = d => !destTxt(d);
-const autreD = d => !videD(d) && !hopD(d) && !simpleD(d);
+const autreD = d => kindD(d)==='priv' && !videD(d);
 const nomLieu = d => { const h = hopD(d) || simpleD(d); return h ? h.nom : destTxt(d); };
 const typeD = d => (Q(d, 'input[name="type-'+d.dataset.k+'"]:checked') || {}).value || 'consult';
 const typeActif = d => hopD(d) ? typeD(d) : 'consult';
@@ -808,12 +810,14 @@ function addRdv(){
   d.innerHTML = `<div class="rdv-head"><h3 class="titre"></h3><button type="button" class="link rm">✕ Retirer ce rendez-vous</button></div>
   <div class="meme-box" hidden><span class="lbl" style="margin-top:6px">Même lieu que le rendez-vous précédent ?</span>
     <div class="tiles" style="grid-template-columns:1fr 1fr"><label class="tile sm"><input type="radio" name="meme-${k}" value="oui" checked><span>Oui, même adresse</span></label><label class="tile sm"><input type="radio" name="meme-${k}" value="non"><span>Non, autre adresse</span></label></div></div>
-  <div class="lieu-box"><label for="r${k}-dest">Où va-t-il ? <span class="hint">tapez le nom : hôpital, médecin, cabinet…</span></label>
-    <div class="rel"><input type="text" class="dest" id="r${k}-dest" autocomplete="off" maxlength="90" placeholder="ex. Libramont, Arlon, Dr Durand…"></div>
-    <div class="autre-box box" hidden><b>Ce lieu n'est pas dans la liste.</b> Complétez :
-      <label for="r${k}-spec">Qui est-ce ? <span class="hint">médecin généraliste, opticien, kiné…</span></label><input type="text" class="spec" id="r${k}-spec" maxlength="60">
-      <label for="r${k}-adr">Adresse complète</label><input type="text" class="adr" id="r${k}-adr" maxlength="120" placeholder="Rue, numéro, code postal, localité">
-      <label class="chk"><input type="checkbox" class="adr-inc"><span>Je ne connais pas l'adresse (la Croix-Rouge la complétera)</span></label></div></div>
+  <div class="lieu-box"><span class="lbl" id="r${k}-kind">Où va-t-il ?</span>
+    <div class="tiles" style="grid-template-columns:1fr 1fr"><label class="tile"><input type="radio" name="kind-${k}" value="hop"><span>🏥 Hôpital<small>choisir dans la liste</small></span></label><label class="tile"><input type="radio" name="kind-${k}" value="priv"><span>🏠 Adresse privée<small>médecin, cabinet, kiné…</small></span></label></div>
+    <div class="hop-box" hidden><label for="r${k}-dest">Hôpital <span class="hint">touchez le champ pour voir la liste, ou tapez les premières lettres</span></label>
+      <div class="rel"><input type="text" class="dest" id="r${k}-dest" autocomplete="off" maxlength="90" placeholder="ex. Libramont, Arlon…"></div></div>
+    <div class="priv-box" hidden><label for="r${k}-pnom">Nom du médecin ou du cabinet <span class="hint">choisissez dans la liste de vos adresses, ou tapez un nouveau nom</span></label>
+      <div class="rel"><input type="text" class="pnom" id="r${k}-pnom" autocomplete="off" maxlength="90" placeholder="ex. Dr Lambert, Cabinet Optic…"></div>
+      <label for="r${k}-adr">Adresse complète <span class="hint">le chauffeur doit pouvoir la trouver</span></label><input type="text" class="adr" id="r${k}-adr" maxlength="120" placeholder="Rue, numéro, code postal, localité">
+      <label for="r${k}-spec">Service ou spécialité <span class="hint">facultatif : ophtalmo, kiné, généraliste…</span></label><input type="text" class="spec" id="r${k}-spec" maxlength="60"></div></div>
   <div class="type-box" hidden><span class="lbl">Type de rendez-vous</span><div class="tiles">
     <label class="tile"><input type="radio" name="type-${k}" value="consult" checked><span>🩺 Consultation<small>médecin, contrôle…</small></span></label>
     <label class="tile"><input type="radio" name="type-${k}" value="img"><span>🩻 Imagerie<small>radio, scanner, IRM…</small></span></label>
@@ -832,7 +836,8 @@ function addRdv(){
   <div class="extra-box" hidden><label class="extra-lbl" for="r${k}-extra"></label><input type="text" class="extra" id="r${k}-extra" maxlength="80"></div>
   <label class="heure-lbl" for="r${k}-heure">Heure du rendez-vous</label><input type="time" class="heure" id="r${k}-heure">`;
   rdvBox.appendChild(d);
-  suggest(Q(d, '.dest'), listeDest, it => { const l = lireLieux().find(x => x.nom===it.v); if (l){ Q(d, '.spec').value = l.spec||''; Q(d, '.adr').value = l.adresse||''; } });
+  suggest(Q(d, '.dest'), listeHop);
+  suggest(Q(d, '.pnom'), () => lireLieux().map(x => ({ v:x.nom, cherche:x.spec+' '+x.adresse, sub:(x.spec ? x.spec+' · ' : '')+x.adresse })), it => { const l = lireLieux().find(x => x.nom===it.v); if (l){ Q(d, '.spec').value = l.spec||''; Q(d, '.adr').value = l.adresse||''; } });
   suggest(Q(d, '.med'), () => { const h = hopD(d); if (!h) return []; const idx = indexMed(h); return Object.keys(idx).sort((a,b)=>a.localeCompare(b,'fr')).map(x => ({ v:labelMed(x, idx[x]), k:x })); },
     it => { const h = hopD(d); if (!h) return; const e = indexMed(h)[it.k]; if (e && e.services.length===1) Q(d, '.svc').value = e.services[0]; Q(d, '.med-inc').checked = false; });
   suggest(Q(d, '.svc'), () => { const h = hopD(d); return h ? tousServices(h).map(v => ({ v })) : []; });
@@ -856,11 +861,12 @@ function pastilles(box, liste, cur, onSel, aussiAutre){
 }
 function majRdv(d){
   const i = blocs().indexOf(d), hop = hopD(d), t = typeActif(d), autre = autreD(d), memeOk = meme(d);
+  const kindOk = !memeOk;
   Q(d, '.titre').textContent = 'Rendez-vous n°'+(i+1);
   Q(d, '.rm').hidden = i===0;
   Q(d, '.meme-box').hidden = i===0;
   Q(d, '.lieu-box').hidden = memeOk;
-  Q(d, '.autre-box').hidden = !(!memeOk && autre);
+  const kd = kindD(d); Q(d, '.hop-box').hidden = memeOk || kd!=='hop'; Q(d, '.priv-box').hidden = memeOk || kd!=='priv';
   Q(d, '.type-box').hidden = !hop;
   Q(d, '.consult-box').hidden = !(t==='consult' && !autre && !videD(d));
   Q(d, '.med-box .inc-lbl').hidden = !hop;
@@ -926,8 +932,16 @@ function rdvTexte(d){
 /* erreurs d'un rendez-vous : [{id,msg}] */
 function erreursRdv(d){
   const E = [], k = d.dataset.k, id = s => 'r'+k+'-'+s, t = typeActif(d), hop = hopD(d), sd = src(d), ks = sd.dataset.k;
-  if (videD(d)) E.push({ id:'r'+ks+'-dest', msg:'Indiquez où va le résident.' });
-  else if (autreD(d) && sd===d && !Q(d, '.adr').value.trim()) E.push({ id:id('adr'), msg: Q(d, '.adr-inc').checked ? 'Indiquez au moins la localité.' : "Indiquez l'adresse complète (ou cochez « Je ne connais pas l'adresse »)." });
+  const kd = kindD(d);
+  if (sd===d){
+    if (!kd) E.push({ id:id('kind'), msg:'Choisissez : hôpital ou adresse privée.' });
+    else if (kd==='hop' && videD(d)) E.push({ id:id('dest'), msg:"Choisissez l'hôpital dans la liste." });
+    else if (kd==='hop' && !hopD(d) && !simpleD(d)) E.push({ id:id('dest'), msg:'Cet hôpital n\'est pas dans la liste : touchez le champ et choisissez-le dans la liste.' });
+    else if (kd==='priv'){
+      if (videD(d)) E.push({ id:id('pnom'), msg:'Indiquez le nom du médecin ou du cabinet.' });
+      if (!Q(d, '.adr').value.trim()) E.push({ id:id('adr'), msg:"Indiquez l'adresse complète : le chauffeur doit pouvoir la trouver." });
+    }
+  }
   if (!videD(d)){
     if (!Q(d, '.heure').value && t!=='urg') E.push({ id:id('heure'), msg:"Indiquez l'heure du rendez-vous." });
     if (!autreD(d)){
@@ -984,13 +998,15 @@ const CHAISE = ['c-norm','c-elec','c-large','c-haute','c-poids'];
 function snapMob(){ const o = { mob: radio('mob'), hcm: $('#haute-cm').value, mautre: val('mob-autre'), rem: val('mob-rem'), oxy: radio('oxy'), seul: radio('seul'), accomp: $('#accomp').value, aqui: val('accomp-qui') }; CHAISE.forEach(c => { o[c] = $('#'+c).checked; }); return o; }
 function snapRdv(d){
   const o = { meme: meme(d), type: typeD(d), choix: d._.choix, choixTxt: Q(d, '.choix-txt').value, motif: d._.motif, med: Q(d, '.med').value, medInc: Q(d, '.med-inc').checked, svc: Q(d, '.svc').value, extra: Q(d, '.extra').value, heure: Q(d, '.heure').value };
-  if (!o.meme){ o.dest = Q(d, '.dest').value.trim(); o.spec = Q(d, '.spec').value; o.adr = Q(d, '.adr').value; o.adrinc = Q(d, '.adr-inc').checked; }
+  if (!o.meme){ o.kind = kindD(d); o.dest = destTxt(d); o.spec = Q(d, '.spec').value; o.adr = Q(d, '.adr').value; }
   return o;
 }
 const snapTransport = () => ({ rdv: blocs().map(snapRdv), trajet: radio('trajet'), depart: radio('depart'), dadr: val('depart-adr'), mat: val('materiel'), rem: val('remarques') });
 function setRdv(d, o){
   if (blocs().indexOf(d) > 0) clickIn(d, 'input[name="meme-'+d.dataset.k+'"][value="%"]', o.meme ? 'oui' : 'non');
-  if (!o.meme){ Q(d, '.dest').value = o.dest || ''; Q(d, '.spec').value = o.spec || ''; Q(d, '.adr').value = o.adr || ''; Q(d, '.adr-inc').checked = !!o.adrinc; }
+  if (!o.meme){ const dn = norm(o.dest||''), estH = HOPITAUX.concat(HOP_SIMPLES).some(h => norm(h.nom)===dn), kd = o.kind || (o.dest ? (estH ? 'hop' : 'priv') : '');
+    if (kd) clickIn(d, 'input[name="kind-'+d.dataset.k+'"][value="%"]', kd);
+    Q(d, kd==='priv' ? '.pnom' : '.dest').value = o.dest || ''; Q(d, '.spec').value = o.spec || ''; Q(d, '.adr').value = o.adr || ''; }
   majTout();
   clickIn(d, 'input[name="type-'+d.dataset.k+'"][value="%"]', o.type || 'consult'); majTout();
   if (o.choix){ d._.choix = o.choix; clickIn(d, '.choix input[value="%"]', o.choix); Q(d, '.choix-txt').value = o.choixTxt || ''; }
@@ -1027,7 +1043,7 @@ function sauverFiche(){
   while (l.length > 40){ const i = l.map((x,k) => k).reverse().find(k => !etoile(l[k])); l.splice(i===undefined ? l.length-1 : i, 1); }
   ecrire(K_RES, l);
   const lieux = lireLieux();
-  blocs().forEach(d => { if (autreD(d) && src(d)===d){ const s = snapRdv(d), i = lieux.findIndex(x => norm(x.nom)===norm(s.dest)); if (i>=0) lieux.splice(i, 1); lieux.unshift({ nom:s.dest, spec:s.spec, adresse:s.adr }); } });
+  blocs().forEach(d => { if (autreD(d) && src(d)===d){ const s = snapRdv(d); if (!s.dest || !s.adr.trim()) return; const i = lieux.findIndex(x => norm(x.nom)===norm(s.dest)); if (i>=0) lieux.splice(i, 1); lieux.unshift({ nom:s.dest, spec:s.spec, adresse:s.adr }); } });
   ecrire(K_LIEUX, lieux.slice(0, 40));
 }
 
@@ -1166,11 +1182,11 @@ function build(){
   const jour = fmtLong(date); L.push(jour.charAt(0).toUpperCase()+jour.slice(1)+' - '+radio('trajet'));
   const rec = texteRec(); if (rec) L.push(rec);
   if (radio('depart')==='autre') L.push('Départ : '+val('depart-adr'));
-  const items = blocs().map(d => { const sd = src(d); return { h: Q(d, '.heure').value, texte: rdvTexte(d), lieu: nomLieu(d), autre: autreD(d), adr: Q(sd, '.adr').value.trim(), inc: Q(sd, '.adr-inc').checked }; });
+  const items = blocs().map(d => { const sd = src(d); return { h: Q(d, '.heure').value, texte: rdvTexte(d), lieu: nomLieu(d), autre: autreD(d), adr: Q(sd, '.adr').value.trim() }; });
   items.sort((a, b) => a.h.localeCompare(b.h));
   let dernier = null;
   items.forEach(it => {
-    if (it.autre){ L.push(hh(it.h)+' : '+it.texte+' - '+it.adr+(it.inc ? ' (ADRESSE A COMPLETER PAR LA CROIX-ROUGE)' : '')); dernier = null; return; }
+    if (it.autre){ L.push(hh(it.h)+' : '+it.texte+' - '+it.adr); dernier = null; return; }
     if (norm(it.lieu)!==dernier){ L.push(it.lieu); dernier = norm(it.lieu); }
     L.push((it.h ? hh(it.h) : 'Dès que possible')+' : '+it.texte);
   });
