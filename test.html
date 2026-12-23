@@ -242,7 +242,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
       <h3>À savoir</h3>
       <ul>
         <li><b>Délai minimum : <span data-cfg="delai"></span></b> avant la date du transport (les samedis et dimanches ne comptent pas).</li>
-        <li>Pour une demande à moins de 5 jours ouvrables, ou pour une question : téléphonez au <b data-cfg="tel"></b>, <span data-cfg="horaires"></span>.</li>
+        <li>Pour une demande à moins de 7 jours ouvrables, ou pour une question : téléphonez au <b data-cfg="tel"></b>, <span data-cfg="horaires"></span>.</li>
         <li class="cc-only">Chaque mail part aussi en copie à la boîte de la maison de repos (<span data-cfg="cc"></span>) : toute l'équipe peut le retrouver.</li>
         <li>Rien n'est enregistré par cette page. Si vous la fermez avant d'avoir envoyé le mail, il faut recommencer.</li>
         <li>Astuce : ajoutez cette page à vos favoris (appuyez sur <kbd>Ctrl</kbd> + <kbd>D</kbd>) pour la retrouver facilement.</li>
@@ -268,8 +268,8 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
   </section>
 
   <div class="bandeau" id="bandeau-delai">
-    <span id="bandeau-urgent" hidden>⚠ <b>Votre transport est dans moins de 5 jours ouvrables : ce formulaire ne suffit pas.</b><br></span>
-    📞 <b>Demande à moins de 5 jours ouvrables ?</b> Téléphonez au <b data-cfg="tel"></b> (<span data-cfg="horaires"></span>). Si personne ne répond, attendez la fin des sonneries et laissez un message vocal. Envoyez aussi un mail à <a href="mailto:transports.mcr.drlagneau@croix-rouge.be" style="color:inherit">transports.mcr.drlagneau@croix-rouge.be</a>.<br>
+    <span id="bandeau-urgent" hidden>⚠ <b>Votre transport est dans moins de 7 jours ouvrables : ce formulaire ne suffit pas.</b><br></span>
+    📞 <b>Demande à moins de 7 jours ouvrables ?</b> Téléphonez au <b data-cfg="tel"></b> (<span data-cfg="horaires"></span>). En dehors de ces heures, appelez quand même et laissez un message sur la messagerie vocale. Envoyez aussi un mail à <a href="mailto:transports.mcr.drlagneau@croix-rouge.be" style="color:inherit">transports.mcr.drlagneau@croix-rouge.be</a>.<br>
     <span style="font-size:.92em">Une demande faite par téléphone se modifie ou s'annule aussi par téléphone. Les autres modifications et annulations se font avec les boutons ci-dessus.</span>
   </div>
 
@@ -672,7 +672,7 @@ const CONFIG = {
   destAdr:  "Rue de l'Our 2, 6852 Opont",
   tel:      '061/29 20 59',
   horaires: 'du lundi au vendredi de 8h à 12h',
-  delaiOuvrables: 5,     /* délai minimum d'une nouvelle demande, en jours ouvrables (lun.–ven.) */
+  delaiOuvrables: 7,     /* délai minimum d'une nouvelle demande, en jours ouvrables (lun.–ven.) */
   maxRdv: 3,
   mailMax: 1900          /* au-delà de cette longueur, le mail s'ouvre vide et le texte est à coller (Ctrl + V) ;
                             à augmenter si la messagerie des maisons de repos accepte des mails plus longs */
@@ -1064,7 +1064,7 @@ const weekEnd = d => { if (!d) return false; const [y,m,j] = d.split('-').map(Nu
 $('#date').min = MIN;
 $('#date-min').textContent = fmtLong(MIN);
 
-/* --- Bandeau urgent : mise en évidence si date < 5 jours ouvrables --- */
+/* --- Bandeau urgent : mise en évidence si date < 7 jours ouvrables --- */
 function updBandeauUrgent(){
   const v = $('#date').value;
   const urgent = !!v && v < MIN && mode==='new';
@@ -1860,7 +1860,7 @@ function validate(){
   if (!date) err($('#f-date'), 'Choisissez la date du transport.');
   else if (jourRefuse(date)) err($('#f-date'), samediOk() ? 'Pas de transport le dimanche.' : 'Pas de transport le samedi ni le dimanche (samedi possible pour la dialyse et l\'oncologie). Choisissez un jour de semaine.');
   else if (ferie(date) && recKind()!=='dia') err($('#f-date'), `Jour férié (${ferie(date)}) : pas de transport programmé ce jour-là. Choisissez un autre jour, ou téléphonez au ${CONFIG.tel} (${CONFIG.horaires}).`);
-  else if (date < MIN) err($('#f-date'), `Délai trop court : au plus tôt le ${fmtLong(MIN)}. Pour une demande à moins de 5 jours ouvrables, téléphonez au ${CONFIG.tel} (${CONFIG.horaires}).`);
+  else if (date < MIN) err($('#f-date'), `Délai trop court : au plus tôt le ${fmtLong(MIN)}. Pour une demande à moins de 7 jours ouvrables, téléphonez au ${CONFIG.tel} (${CONFIG.horaires}).`);
   if (!radio('trajet')) err($('#f-trajet'), 'Choisissez : aller-retour ou aller simple.');
   if (radio('depart')==='autre' && !val('depart-adr')) err($('#f-depart-adr'), "Indiquez l'adresse de prise en charge.");
   if (recKind() && $('#c-rec').checked){

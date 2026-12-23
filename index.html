@@ -104,7 +104,7 @@ footer{max-width:760px;margin:0 auto;padding:6px 14px 20px;color:var(--muted);fo
   <button type="button" data-m="res">👥 Résidents</button>
 </nav>
 <details class="aide" id="aide"><summary>❓ Mode d'emploi (30 secondes)</summary>
-  <p><b>Nouvelle demande</b> (au moins 5 jours ouvrables avant le transport) :</p>
+  <p><b>Nouvelle demande</b> (au moins <span class="cfg-delai"></span> jours ouvrables avant le transport) :</p>
   <ol>
     <li><b>Pour qui ?</b> touchez le nom du résident dans la liste (s'il est déjà venu), ou tapez son nom. Choisissez comment il se déplace.</li>
     <li><b>Où et quand ?</b> choisissez la date, choisissez <b>Hôpital</b> (liste déroulante) ou <b>Adresse privée</b> (nom du médecin ou cabinet, adresse, service : vos adresses déjà utilisées sont proposées, sinon tapez-en une nouvelle), puis l'heure. Une fois le rendez-vous complété, l'appli propose d'en <b>ajouter un autre</b> le même jour (même lieu ou autre adresse).</li>
@@ -114,7 +114,7 @@ footer{max-width:760px;margin:0 auto;padding:6px 14px 20px;color:var(--muted);fo
   <p><b>Vos résidents :</b> ouvrez l'onglet <b>👥 Résidents</b> et ajoutez-les une seule fois (nom, date de naissance, mobilité). Ensuite, en haut de chaque formulaire, touchez « Choisir un résident » : tout se remplit seul. Un petit cadre bleu vous aide pendant l'encodage. Pensez à <b>sauvegarder la liste</b> de temps en temps.</p>
   <p><b>Déjà venu ?</b> Après avoir choisi le résident, le bouton « ↻ Reprendre sa dernière demande » remplit aussi le rendez-vous : il reste à choisir la date.</p>
   <p><b>Modifier ou annuler :</b> choisissez le résident dans la liste : ses prochaines demandes s'affichent, touchez celle qui change. Sans résident choisi, les 10 dernières demandes envoyées sont proposées.</p>
-  <p><b>Urgent ou moins de 5 jours ouvrables ?</b> Téléphonez au <b class="cfg-tel"></b> (<span class="cfg-hor"></span>).</p>
+  <p><b>Transport avant ce délai ?</b> Téléphonez au <b class="cfg-tel"></b> (<span class="cfg-hor"></span>). En dehors de ces heures, appelez quand même et laissez un message sur la messagerie vocale. Envoyez ensuite la demande par ce formulaire : choisissez « J'ai déjà fait cette demande par téléphone » pour que la Croix-Rouge ne l'encode pas deux fois. C'est la même chose pour une <b>modification</b> ou une <b>annulation</b> de dernière minute.</p>
 </details>
 
 <div id="recap" hidden>
@@ -256,6 +256,13 @@ footer{max-width:760px;margin:0 auto;padding:6px 14px 20px;color:var(--muted);fo
   <label for="date" style="margin-top:0">Date du transport</label>
   <input type="date" id="date">
   <div id="date-msg" class="msg" hidden></div>
+  <div id="tel-box" class="box" hidden>
+    <b>Cette date est avant le délai de <span class="cfg-delai"></span> jours ouvrables.</b> La demande a-t-elle déjà été faite par téléphone ?
+    <div class="tiles" style="grid-template-columns:1fr 1fr;margin-top:8px"><label class="tile sm"><input type="radio" name="tel" value="non"><span>Pas encore</span></label><label class="tile sm"><input type="radio" name="tel" value="oui"><span>Oui, déjà demandée par téléphone</span></label></div>
+    <div id="tel-non" class="warn" hidden>📞 Téléphonez d'abord au <b class="cfg-tel"></b>, <span class="cfg-hor"></span>.<br>En dehors de ces heures, appelez quand même et laissez un message sur la messagerie vocale.<br>Revenez ensuite ici et choisissez « Oui, déjà demandée par téléphone ».</div>
+    <div id="tel-oui" hidden><div class="row"><div><label for="tel-date">Date de l'appel</label><input type="date" id="tel-date"></div><div><label for="tel-heure">Heure <span class="hint">(facultatif)</span></label><input type="time" id="tel-heure"></div></div>
+      <p class="hint">Le mail sera marqué « confirmation d'une demande par téléphone » pour que la Croix-Rouge ne l'encode pas deux fois.</p></div>
+  </div>
   <div id="rdvs"></div>
   <div id="add-prompt" class="ajout" hidden>
     <b>✅ Rendez-vous complété.</b> Y a-t-il un autre rendez-vous ce jour-là ?<br><span class="hint">sinon, passez simplement à la suite (trajet, puis demandeur)</span>
@@ -313,6 +320,9 @@ footer{max-width:760px;margin:0 auto;padding:6px 14px 20px;color:var(--muted);fo
     <label for="an-serie">Fait-il partie d'une série (répétition) ? <span class="hint">dialyse, chimiothérapie, revalidation…</span></label>
     <select id="an-serie"><option value="">Non, transport isolé</option><option value="date">Oui – annuler seulement cette date</option><option value="suite">Oui – cette date et toutes les suivantes</option><option value="tout">Oui – toute la série</option></select>
     <div id="an-tardif" class="warn" hidden></div>
+    <div id="an-telbox" class="box" hidden><label class="chk"><input type="checkbox" id="an-tel"><span><b>J'ai déjà prévenu la Croix-Rouge par téléphone</b></span></label>
+      <div id="an-tel-det" hidden><div class="row"><div><label for="an-tel-date">Date de l'appel</label><input type="date" id="an-tel-date"></div><div><label for="an-tel-heure">Heure <span class="hint">(facultatif)</span></label><input type="time" id="an-tel-heure"></div></div>
+      <p class="hint">Le mail sera marqué « confirmation d'une annulation par téléphone » : la Croix-Rouge saura qu'elle est normalement déjà enregistrée.</p></div></div>
   </section>
   <section>
     <h2><span class="n">2</span>Pourquoi ?</h2>
@@ -335,6 +345,9 @@ footer{max-width:760px;margin:0 auto;padding:6px 14px 20px;color:var(--muted);fo
     <label for="mo-serie">Fait-il partie d'une série (répétition) ? <span class="hint">dialyse, chimiothérapie, revalidation…</span></label>
     <select id="mo-serie"><option value="">Non, transport isolé</option><option value="date">Oui – modifier seulement cette date</option><option value="suite">Oui – cette date et toutes les suivantes</option><option value="tout">Oui – toute la série</option></select>
     <div id="mo-tardif" class="warn" hidden></div>
+    <div id="mo-telbox" class="box" hidden><label class="chk"><input type="checkbox" id="mo-tel"><span><b>J'ai déjà prévenu la Croix-Rouge par téléphone</b></span></label>
+      <div id="mo-tel-det" hidden><div class="row"><div><label for="mo-tel-date">Date de l'appel</label><input type="date" id="mo-tel-date"></div><div><label for="mo-tel-heure">Heure <span class="hint">(facultatif)</span></label><input type="time" id="mo-tel-heure"></div></div>
+      <p class="hint">Le mail sera marqué « confirmation d'une modification par téléphone » : la Croix-Rouge saura qu'elle est normalement déjà enregistrée.</p></div></div>
   </section>
   <section id="mo-quoi">
     <h2><span class="n">2</span>Qu'est-ce qui change ?</h2>
@@ -393,7 +406,7 @@ const CONFIG = {
   destAdr:  "Rue de l'Our 2, 6852 Opont",
   tel:      '061/29 20 59',
   horaires: 'du lundi au vendredi de 8h à 12h',
-  delaiOuvrables: 5,     /* délai minimum d'une nouvelle demande, en jours ouvrables (lun.–ven.) */
+  delaiOuvrables: 7,     /* délai minimum d'une nouvelle demande, en jours ouvrables (lun.–ven.) */
   maxRdv: 3,
   mailMax: 1900          /* au-delà de cette longueur, le mail s'ouvre vide et le texte est à coller (Ctrl + V) ;
                             à augmenter si la messagerie des maisons de repos accepte des mails plus longs */
@@ -748,7 +761,7 @@ const HOME = HOMES[HOME_CODE];
 document.title = 'Demande de transport – '+HOME.nom+' ';
 $('#h-dest').textContent = CONFIG.destNom+' ('+CONFIG.destAdr+')'; $('#h-home').textContent = HOME.nom; $('#t-mail').textContent = CONFIG.email;
 $$('.cfg-mail').forEach(e => e.textContent = CONFIG.email); $('#att-adr').textContent = CONFIG.destNom+', '+CONFIG.destAdr;
-$$('.cfg-tel').forEach(e => e.textContent = CONFIG.tel); $$('.cfg-hor').forEach(e => e.textContent = CONFIG.horaires);
+$$('.cfg-delai').forEach(e => e.textContent = CONFIG.delaiOuvrables); $$('.cfg-tel').forEach(e => e.textContent = CONFIG.tel); $$('.cfg-hor').forEach(e => e.textContent = CONFIG.horaires);
 const K_RES = 'v2res-'+HOME.court, K_DEM = 'v2dem-'+HOME.court, K_LIEUX = 'v2lieux-'+HOME.court, K_LOG = 'v2log-'+HOME.court;
 
 /* ===================== DATES ===================== */
@@ -772,10 +785,11 @@ minD.setDate(minD.getDate()+1);
 while (!ouvrable(minD)) minD.setDate(minD.getDate()+1);
 const MIN = iso(minD), TODAY = iso(new Date());
 const NEXT_OUVRABLE = (() => { const d = new Date(); d.setHours(0,0,0,0); do { d.setDate(d.getDate()+1); } while (!ouvrable(d)); return iso(d); })();
-const estTardif = d => !!d && d >= TODAY && d <= NEXT_OUVRABLE;
+const LIMITE_TARDIF = (() => { const d = new Date(); d.setHours(0,0,0,0); for (let n = 0; n < 2; ){ d.setDate(d.getDate()+1); if (ouvrable(d)) n++; } return iso(d); })();
+const estTardif = d => !!d && d >= TODAY && d <= LIMITE_TARDIF;
 const receptionOuverte = () => { const n = new Date(), j = n.getDay(), h = n.getHours(); return j>=1 && j<=5 && h>=8 && h<12; };
-$('#date').min = MIN; $('#an-date').min = TODAY; $('#mo-date').min = TODAY; $('#mo-ndate').min = TODAY;
-$('#bandeau').innerHTML = '📅 <b>Pour une nouvelle demande, il faut au moins '+CONFIG.delaiOuvrables+' jours ouvrables.</b> Premier jour possible : <b>'+fmtLong(MIN)+'</b>.<br>Plus tôt : téléphonez au <b>'+CONFIG.tel+'</b> ('+CONFIG.horaires+', message vocal accepté).';
+$('#date').min = TODAY; $('#tel-date').max = TODAY; $('#an-tel-date').max = TODAY; $('#mo-tel-date').max = TODAY; $('#an-date').min = TODAY; $('#mo-date').min = TODAY; $('#mo-ndate').min = TODAY;
+$('#bandeau').innerHTML = '📅 <b>Pour une nouvelle demande, il faut au moins '+CONFIG.delaiOuvrables+' jours ouvrables.</b> Premier jour possible : <b>'+fmtLong(MIN)+'</b>.<br><b>Pour un transport avant cette date</b>, téléphonez au <b>'+CONFIG.tel+'</b>, '+CONFIG.horaires+'.<br>En dehors de ces heures, appelez quand même et laissez un message sur la messagerie vocale.';
 const JOURS_ABR = ['dim','lun','mar','mer','jeu','ven','sam'];
 const libDate = i => JOURS_ABR[dateDe(i).getDay()]+' '+fmtShort(i).slice(0,5);
 const hh = v => v ? v.replace(':','h') : '';
@@ -959,7 +973,7 @@ function majTout(){
   $('#multi-hint').hidden = new Set(blocs().map(d => norm(nomLieu(d)))).size < 2;
   const last = blocs()[blocs().length-1];
   $('#add-prompt').hidden = !(last && blocs().length < CONFIG.maxRdv && erreursRdv(last).length===0);
-  majBim(); majRec(); majDateMsg();
+  majBim(); majRec(); majTel(); majDateMsg();
 }
 $('#btn-add').addEventListener('click', () => { const d = addRdv(); if (d){ majPhrase(); setTimeout(() => d.scrollIntoView({ behavior:'smooth', block:'start' }), 100); } });
 /* chaise : normale, ou une des autres propositions */
@@ -1306,7 +1320,13 @@ function validate(){
     const w = dateDe(date).getDay();
     if (w===0 || (w===6 && !samediOk())) E.push({ id:'date', msg: samediOk() ? 'Pas de transport le dimanche.' : "Pas de transport le week-end (samedi possible pour la dialyse et l'oncologie)." });
     else if (ferie(date) && k!=='dia') E.push({ id:'date', msg:'Jour férié ('+ferie(date)+') : choisissez un autre jour, ou téléphonez au '+CONFIG.tel+' ('+CONFIG.horaires+').' });
-    else if (date < MIN) E.push({ id:'date', msg:'Délai trop court : au plus tôt le '+fmtLong(MIN)+'. Plus tôt, téléphonez au '+CONFIG.tel+' ('+CONFIG.horaires+').' });
+    else if (date < TODAY) E.push({ id:'date', msg:'Cette date est déjà passée.' });
+    else if (date < MIN){
+      const t = radio('tel');
+      if (!t) E.push({ id:'tel-box', msg:'Ce transport est avant le délai de '+CONFIG.delaiOuvrables+' jours ouvrables : indiquez si la demande a déjà été faite par téléphone.' });
+      else if (t==='non') E.push({ id:'tel-box', msg:"Téléphonez d'abord au "+CONFIG.tel+", "+CONFIG.horaires+" (en dehors de ces heures : laissez un message vocal), puis choisissez « Oui, déjà demandée par téléphone »." });
+      else if (!$('#tel-date').value || $('#tel-date').value > TODAY || $('#tel-date').value > date) E.push({ id:'tel-date', msg:"Indiquez la date de l'appel." });
+    }
   }
   blocs().forEach(d => erreursRdv(d).forEach(e => E.push(e)));
   const vus = {}; blocs().forEach(d => { const h = Q(d, '.heure').value; if (!h || videD(d)) return; const key = norm(nomLieu(d))+'|'+h+'|'+rdvTexte(d); if (vus[key]) E.push({ id:'r'+d.dataset.k+'-heure', msg:'Ce rendez-vous est identique à un autre.' }); vus[key] = 1; });
@@ -1332,6 +1352,7 @@ function build(){
   if (mob==='deamb') b.push(MOB_LBL.deamb); if (mob==='beq') b.push(MOB_LBL.beq); if (mob==='autre') b.push('Autre : '+val('mob-autre'));
   if (radio('oxy')==='OUI') b.push('OXYGÈNE portatif');
   L.push('DEMANDE DE TRANSPORT NON URGENT');
+  if (enTel()){ L.push(''); L.push("CONFIRMATION D'UNE DEMANDE FAITE PAR TÉLÉPHONE"); L.push('⚠ CONFIRMATION ÉCRITE : cette demande a déjà été faite par téléphone le '+fmtShort($('#tel-date').value)+heureTel($('#tel-heure').value)+'. Elle est normalement déjà enregistrée : ne pas la créer en double, seulement la vérifier.'); }
   T('RÉSIDENT');
   L.push(nom+' '+prenom+', né(e) le '+val('naiss')+(nouveau ? ' (nouveau résident)' : ''));
   const manque = nouveau && !val('fac-info') ? ['facturation (qui paie, adresse)'] : [];
@@ -1358,7 +1379,7 @@ function build(){
     F(texteBim()); if (val('fac-info')) F(val('fac-info')); else F('Informations de facturation : à communiquer par la maison de repos');
   }
   T('DEMANDÉ PAR'); L.push(demLigne());
-  return { subject: simple((manque.length ? '[À COMPLÉTER] ' : '')+'Demande de transport – '+nom+' '+prenom+' – '+fmtShort(date)+' – '+HOME.nom), body: simple(L.join('\n')) };
+  return { subject: simple((enTel() ? "[CONFIRMATION D'UNE DEMANDE PAR TÉLÉPHONE] " : '')+(manque.length ? '[À COMPLÉTER] ' : '')+'Demande de transport – '+nom+' '+prenom+' – '+fmtShort(date)+' – '+HOME.nom), body: simple(L.join('\n')) };
 }
 const MOB_LBL = { valide:'Valide (marche seul)', devant:"Chaise roulante - peut s'asseoir devant", deamb:'Déambulateur', beq:'Béquilles / canne' };
 
@@ -1392,13 +1413,16 @@ function majRecents(){
 }
 const retirerLog = (nom, prenom, date) => ecrire(K_LOG, lireLog().filter(x => !(cleF(x)===cleF({ nom:nom.toUpperCase(), prenom }) && x.date===date)));
 const SERIE = { date:'seulement cette date', suite:'cette date et toutes les suivantes', tout:'toute la série' };
+const telOn = p => !$('#'+p+'-telbox').hidden && $('#'+p+'-tel').checked;
 function majAlertes(){
   [['an', ['#an-date'], 'Annulation'], ['mo', ['#mo-date', '#mo-ndate'], 'Modification']].forEach(([p, ds, q]) => {
     const box = $('#'+p+'-tardif'), d = ds.map(x => $(x).value).filter(Boolean).sort()[0] || '';
-    if (!estTardif(d)){ box.hidden = true; return; }
-    box.hidden = false;
+    const tardif = estTardif(d); box.hidden = !tardif; $('#'+p+'-telbox').hidden = !tardif;
+    if (!tardif){ $('#'+p+'-tel').checked = false; $('#'+p+'-tel-det').hidden = true; return; }
     box.innerHTML = receptionOuverte() ? '⚠ <b>'+q+' de dernière minute</b> : le mail risque de ne pas être lu à temps.<br>Téléphonez aussi au <b>'+esc(CONFIG.tel)+'</b> ('+esc(CONFIG.horaires)+').'
-      : 'ℹ <b>'+q+' de dernière minute.</b> La réception est fermée en ce moment (ouverte '+esc(CONFIG.horaires)+') : envoyez simplement le mail, il sera traité à la réouverture.';
+      : 'ℹ <b>'+q+' de dernière minute.</b> La réception est fermée en ce moment (ouverte '+esc(CONFIG.horaires)+').<br>Appelez quand même au <b>'+esc(CONFIG.tel)+'</b> et laissez un message sur la messagerie vocale, puis envoyez le mail.';
+    const on = $('#'+p+'-tel').checked; $('#'+p+'-tel-det').hidden = !on;
+    if (on && !$('#'+p+'-tel-date').value) $('#'+p+'-tel-date').value = TODAY;
   });
 }
 
@@ -1416,11 +1440,13 @@ function validateAnnul(){
   if (!d) E.push({ id:'an-date', msg:'Indiquez la date du transport à annuler.' }); else if (d < TODAY) E.push({ id:'an-date', msg:'Cette date est déjà passée.' });
   const r = raison==='Autre…' ? val('an-raison-txt') : raison;
   if (!r) E.push({ id: raison==='Autre…' ? 'an-raison-txt' : 'an-raisons', msg:"Indiquez la raison de l'annulation." });
+  if (telOn('an') && (!$('#an-tel-date').value || $('#an-tel-date').value > TODAY)) E.push({ id:'an-tel-date', msg:"Indiquez la date de l'appel." });
   errDem(E); return !E.length;
 }
 function buildAnnul(){
   const nom = val('an-nom').toUpperCase(), prenom = val('an-prenom'), d = $('#an-date').value, L = [];
   L.push("ANNULATION D'UNE DEMANDE DE TRANSPORT");
+  if (telOn('an')){ L.push(''); L.push(ligneTel('Cette annulation', $('#an-tel-date').value, $('#an-tel-heure').value, 'seulement la vérifier')); }
   if (estTardif(d)){ L.push(''); L.push('⚠ ANNULATION TARDIVE – transport prévu le '+fmtLong(d)); }
   L.push(''); L.push('TRANSPORT À ANNULER');
   L.push('Bénéficiaire : '+nom+' '+prenom+' (né(e) le '+val('an-naiss')+')');
@@ -1430,7 +1456,7 @@ function buildAnnul(){
   if (val('an-dest')) L.push('Destination : '+val('an-dest'));
   L.push('Raison : '+(raison==='Autre…' ? val('an-raison-txt') : raison));
   L.push(''); L.push('DEMANDÉ PAR'); L.push(demLigne());
-  return { subject: simple('Annulation de transport – '+nom+' '+prenom+' – '+fmtShort(d)+' – '+HOME.nom), body: simple(L.join('\n')) };
+  return { subject: simple((telOn('an') ? "[CONFIRMATION D'UNE ANNULATION PAR TÉLÉPHONE] " : '')+'Annulation de transport – '+nom+' '+prenom+' – '+fmtShort(d)+' – '+HOME.nom), body: simple(L.join('\n')) };
 }
 
 /* --- modification --- */
@@ -1477,12 +1503,14 @@ function validateModif(){
   if (moCoche('b-besoins') && !val('mo-besoins')) E.push({ id:'mo-besoins', msg:'Précisez ce qui change.' });
   if (moCoche('b-accomp') && !val('mo-accomp')) E.push({ id:'mo-accomp', msg:'Précisez les accompagnants.' });
   if (moCoche('b-autre') && !val('mo-autre')) E.push({ id:'mo-autre', msg:'Précisez le changement.' });
+  if (telOn('mo') && (!$('#mo-tel-date').value || $('#mo-tel-date').value > TODAY)) E.push({ id:'mo-tel-date', msg:"Indiquez la date de l'appel." });
   errDem(E); return !E.length;
 }
 function buildModif(){
   const nom = val('mo-nom').toUpperCase(), prenom = val('mo-prenom'), d = $('#mo-date').value, nd = $('#mo-ndate').value, L = [];
   const proche = [d, nd].filter(Boolean).sort()[0] || '';
   L.push("MODIFICATION D'UNE DEMANDE DE TRANSPORT");
+  if (telOn('mo')){ L.push(''); L.push(ligneTel('Cette modification', $('#mo-tel-date').value, $('#mo-tel-heure').value, 'seulement la vérifier')); }
   if (estTardif(proche)){ L.push(''); L.push('⚠ MODIFICATION TARDIVE – transport le '+fmtLong(proche)); }
   L.push(''); L.push('TRANSPORT CONCERNÉ');
   L.push('Bénéficiaire : '+nom+' '+prenom+' (né(e) le '+val('mo-naiss')+')');
@@ -1498,7 +1526,7 @@ function buildModif(){
   if (val('mo-accomp')) L.push('Accompagnants : '+val('mo-accomp'));
   if (val('mo-autre')) L.push('Autre changement : '+val('mo-autre'));
   L.push(''); L.push('DEMANDÉ PAR'); L.push(demLigne());
-  return { subject: simple('Modification de transport – '+nom+' '+prenom+' – '+fmtShort(d)+(nd ? ' → '+fmtShort(nd) : '')+' – '+HOME.nom), body: simple(L.join('\n')) };
+  return { subject: simple((telOn('mo') ? "[CONFIRMATION D'UNE MODIFICATION PAR TÉLÉPHONE] " : '')+'Modification de transport – '+nom+' '+prenom+' – '+fmtShort(d)+(nd ? ' → '+fmtShort(nd) : '')+' – '+HOME.nom), body: simple(L.join('\n')) };
 }
 
 /* ===================== PHRASE DU BAS / MODES ===================== */
@@ -1539,12 +1567,22 @@ $('#errs').addEventListener('click', e => { const a = e.target.closest('a'); if 
 function effacerErr(e){ const t = e.target; if (t.classList) t.classList.remove('bad'); const m = t.closest && t.closest('.rel') ? t.closest('.rel').nextElementSibling : t.nextElementSibling; if (m && m.classList && m.classList.contains('e')) m.remove(); if (!$$('.msg.e').length) $('#errs').hidden = true; }
 
 /* ===================== DATE ===================== */
+const enTel = () => !$('#tel-box').hidden && radio('tel')==='oui';
+function majTel(){
+  const d = $('#date').value, on = !!d && d >= TODAY && d < MIN;
+  $('#tel-box').hidden = !on;
+  if (!on){ $$('input[name="tel"]').forEach(x => { x.checked = false; }); $('#tel-date').value = ''; $('#tel-heure').value = ''; }
+  const t = radio('tel'); $('#tel-non').hidden = !on || t!=='non'; $('#tel-oui').hidden = !on || t!=='oui';
+  if (on && t==='oui' && !$('#tel-date').value) $('#tel-date').value = TODAY;
+}
+const heureTel = h => h ? ' à '+hh(h) : '';
+const ligneTel = (quoi, d, h, fin) => '⚠ CONFIRMATION ÉCRITE : '+quoi+' a déjà été communiquée par téléphone le '+fmtShort(d)+heureTel(h)+'. Elle est normalement déjà enregistrée : '+fin+'.';
 function majDateMsg(){
   const d = $('#date').value, m = $('#date-msg'); m.hidden = true; if (!d) return;
   const w = dateDe(d).getDay();
   if (ferie(d) && recKind()!=='dia') m.textContent = 'Jour férié : '+ferie(d);
   else if (w===0 || (w===6 && !samediOk())) m.textContent = 'Week-end : pas de transport'+(w===6 ? ' (sauf samedi pour dialyse et oncologie)' : '')+'.';
-  else if (d < MIN) m.textContent = 'Trop tôt : au plus tôt le '+fmtLong(MIN)+'. Plus tôt : '+CONFIG.tel;
+  else if (d < TODAY) m.textContent = 'Cette date est déjà passée.';
   else return;
   m.hidden = false;
 }
