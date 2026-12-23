@@ -121,7 +121,7 @@ footer{max-width:760px;margin:0 auto;padding:6px 14px 20px;color:var(--muted);fo
   <section>
     <h2 id="recap-t">✔ Votre demande est complète</h2>
     <p class="hint">Relisez. Puis appuyez sur « Envoyer » : votre messagerie s'ouvre avec le mail déjà rédigé. Il ne reste qu'à l'envoyer.</p>
-    <p><b>Objet :</b> <span id="recap-sujet"></span></p>
+    <p><b>À :</b> <span id="recap-to"></span><span id="recap-cc-l"><br><b>Copie :</b> <span id="recap-cc"></span></span><br><b>Objet :</b> <span id="recap-sujet"></span></p>
     <pre id="recap-corps"></pre>
     <button class="btn big" id="btn-mail" type="button">✉ Envoyer par mail</button>
     <p style="display:flex;gap:14px;flex-wrap:wrap;margin:10px 0 0"><button class="link" id="btn-copy" type="button">📋 Copier le texte</button><button class="link" id="btn-edit" type="button">✏ Modifier ma demande</button></p>
@@ -1563,7 +1563,7 @@ $('#btn-verif').addEventListener('click', () => {
   $('#errs').hidden = true; current = mode==='new' ? build() : mode==='annul' ? buildAnnul() : buildModif(); modeEnvoi = mode;
   ecrire(K_DEM, { nom: val('dem-nom'), fonction: val('dem-fonction'), tel: val('dem-tel') });
   $('#recap-t').textContent = { new:'✔ Votre demande est complète', modif:'✔ Votre modification est prête', annul:'✔ Votre annulation est prête' }[mode];
-  $('#recap-sujet').textContent = current.subject; $('#recap-corps').textContent = current.body;
+  $('#recap-to').textContent = CONFIG.email; $('#recap-cc').textContent = (HOME.cc||'').split(',').join(', '); $('#recap-cc-l').hidden = !HOME.cc; $('#recap-sujet').textContent = current.subject; $('#recap-corps').textContent = current.body;
   ['#form', '#form-annul', '#form-modif', '#dem-zone', '#modes', '#aide'].forEach(s => { $(s).hidden = true; }); $('#barre').hidden = true; $('#recap').hidden = false; $('#apres').hidden = true; window.scrollTo(0, 0);
 });
 $('#btn-edit').addEventListener('click', () => { $('#recap').hidden = true; ['#dem-zone', '#modes', '#aide'].forEach(s => { $(s).hidden = false; }); $('#barre').hidden = false; setMode(mode); });
