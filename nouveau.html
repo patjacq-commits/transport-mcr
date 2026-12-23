@@ -70,6 +70,8 @@ textarea{min-height:70px}
 .modes{display:flex;gap:6px;margin:0 0 12px}
 .modes{flex-wrap:wrap}
 .modes button{flex:1 1 45%;font:inherit;font-weight:bold;padding:10px 6px;border:2px solid #b9bcc4;border-radius:12px;background:#fff;cursor:pointer;font-size:.88em}
+.rem-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;overflow:auto;padding:16px 12px}
+.rem-card{background:#fff;border-radius:14px;max-width:560px;margin:0 auto;padding:16px 16px 18px}
 .aidebox{background:#eaf4ff;border:1px solid #b6d4f2;border-radius:10px;padding:9px 12px;margin:0 0 12px;position:sticky;top:0;z-index:5;font-size:.92em}
 .badge{display:inline-block;background:#fff3cd;border:1px solid #e6c36a;border-radius:8px;padding:0 6px;font-size:.75em;font-weight:bold;margin-left:6px}
 .modes button.on{border-color:var(--red);background:var(--red);color:#fff}
@@ -114,6 +116,7 @@ footer{max-width:760px;margin:0 auto;padding:6px 14px 20px;color:var(--muted);fo
   <p><b>Vos résidents :</b> ouvrez l'onglet <b>👥 Résidents</b> et ajoutez-les une seule fois (nom, date de naissance, mobilité). Ensuite, en haut de chaque formulaire, touchez « Choisir un résident » : tout se remplit seul. Un petit cadre bleu vous aide pendant l'encodage. Pensez à <b>sauvegarder la liste</b> de temps en temps.</p>
   <p><b>Déjà venu ?</b> Après avoir choisi le résident, le bouton « ↻ Reprendre sa dernière demande » remplit aussi le rendez-vous : il reste à choisir la date.</p>
   <p><b>Modifier ou annuler :</b> choisissez le résident dans la liste : ses prochaines demandes s'affichent, touchez celle qui change. Sans résident choisi, les 10 dernières demandes envoyées sont proposées.</p>
+  <p><b>Une remarque sur le formulaire ?</b> Le bouton 💬 en bas de page permet d'envoyer un problème, une idée ou une question à la personne qui s'occupe du formulaire. Il ne sert pas à demander un transport.</p>
   <p><b>Transport avant ce délai ?</b> Téléphonez au <b class="cfg-tel"></b> (<span class="cfg-hor"></span>). En dehors de ces heures, appelez quand même et laissez un message sur la messagerie vocale. Envoyez ensuite la demande par ce formulaire : choisissez « J'ai déjà fait cette demande par téléphone » pour que la Croix-Rouge ne l'encode pas deux fois. C'est la même chose pour une <b>modification</b> ou une <b>annulation</b> de dernière minute.</p>
 </details>
 
@@ -386,7 +389,20 @@ footer{max-width:760px;margin:0 auto;padding:6px 14px 20px;color:var(--muted);fo
 
 <p style="text-align:center"><a class="link" href="#" id="lien-complet">Cas particulier : formulaire complet</a></p>
 
-<footer>Cette page n'envoie rien sur internet : le mail part depuis votre messagerie. Les résidents déjà demandés sont retenus <b>sur cet appareil seulement</b> (ne pas utiliser sur un ordinateur public). <button class="link" id="effacer" type="button" style="font-size:1em">Effacer les données de cet appareil</button></footer>
+<p style="text-align:center;margin:18px 0 4px"><button class="btn sec" id="btn-rem" type="button">💬 Une remarque ou une idée sur ce formulaire ?</button><br><span class="hint">Pour améliorer ce formulaire de demande de transport. Ce n'est pas une demande de transport.</span></p>
+<div class="rem-ov" id="rem-ov" hidden><div class="rem-card">
+  <h2 style="margin-top:0">💬 Une remarque sur le formulaire</h2>
+  <div class="box" style="margin-top:0"><b>Ce message concerne le formulaire de demande de transport</b> : son fonctionnement, une erreur, une idée pour l'améliorer.<br>Il ne s'agit <b>pas</b> d'une demande de transport. Il est envoyé à la personne qui s'occupe du formulaire.</div>
+  <span class="lbl">De quoi s'agit-il ?</span>
+  <div class="tiles" style="grid-template-columns:1fr 1fr 1fr"><label class="tile sm"><input type="radio" name="rem-type" value="Problème"><span>🐞 Un problème</span></label><label class="tile sm"><input type="radio" name="rem-type" value="Idée"><span>💡 Une idée</span></label><label class="tile sm"><input type="radio" name="rem-type" value="Question"><span>❓ Une question</span></label></div>
+  <label for="rem-txt">Votre message <span class="hint">Qu'est-ce qui ne va pas, à quel moment, ou qu'aimeriez-vous de plus ?</span></label>
+  <textarea id="rem-txt" maxlength="1200" rows="6"></textarea>
+  <label for="rem-nom">Votre prénom <span class="hint">pour qu'on puisse vous répondre</span></label><input type="text" id="rem-nom" maxlength="40" data-fmt="prenom" autocomplete="off">
+  <p class="hint">⚠ N'écrivez <b>aucun nom de résident</b> dans ce message.</p>
+  <div id="rem-err" class="warn" hidden></div>
+  <div style="display:flex;gap:10px;margin-top:12px"><button class="btn" id="rem-ok" type="button" style="flex:2">✉ Préparer le mail</button><button class="btn sec" id="rem-close" type="button" style="flex:1">Fermer</button></div>
+</div></div>
+<footer>Version <span id="version"></span> · Cette page n'envoie rien sur internet : le mail part depuis votre messagerie. Les résidents déjà demandés sont retenus <b>sur cet appareil seulement</b> (ne pas utiliser sur un ordinateur public). <button class="link" id="effacer" type="button" style="font-size:1em">Effacer les données de cet appareil</button></footer>
 </main>
 
 <div id="barre"><div class="in">
@@ -406,6 +422,7 @@ const CONFIG = {
   destAdr:  "Rue de l'Our 2, 6852 Opont",
   tel:      '061/29 20 59',
   horaires: 'du lundi au vendredi de 8h à 12h',
+  emailRemarques: 'ADRESSE-REMARQUES',   /* à remplacer par l'adresse qui reçoit les remarques sur le formulaire (jamais la boîte des transports) */
   delaiOuvrables: 7,     /* délai minimum d'une nouvelle demande, en jours ouvrables (lun.–ven.) */
   maxRdv: 3,
   mailMax: 1900          /* au-delà de cette longueur, le mail s'ouvre vide et le texte est à coller (Ctrl + V) ;
@@ -1530,6 +1547,24 @@ function buildModif(){
 }
 
 /* ===================== PHRASE DU BAS / MODES ===================== */
+const VERSION = 'v2.1 – 23/12/2026';
+$('#version').textContent = VERSION;
+$('#btn-rem').addEventListener('click', () => { const d = lire(K_DEM, null); if (!$('#rem-nom').value && d && d.nom) $('#rem-nom').value = d.nom; $('#rem-err').hidden = true; $('#rem-ov').hidden = false; document.body.style.overflow = 'hidden'; });
+const fermerRem = () => { $('#rem-ov').hidden = true; document.body.style.overflow = ''; };
+$('#rem-close').addEventListener('click', fermerRem);
+$('#rem-ok').addEventListener('click', () => {
+  const type = radio('rem-type'), txt = $('#rem-txt').value.trim(), nom = $('#rem-nom').value.trim(), err = $('#rem-err');
+  if (!type || txt.length < 5){ err.hidden = false; err.textContent = !type ? 'Choisissez : un problème, une idée ou une question.' : 'Écrivez votre message (quelques mots suffisent).'; return; }
+  if (CONFIG.emailRemarques==='ADRESSE-REMARQUES'){ err.hidden = false; err.textContent = "L'adresse de réception des remarques n'est pas encore configurée dans ce fichier."; return; }
+  const n = new Date(), ua = navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 140);
+  const corps = ['REMARQUE SUR LE FORMULAIRE DE DEMANDE DE TRANSPORT', '(ce message ne concerne pas un transport)', '', 'Type : '+type, 'De la part de : '+(nom || '(prénom non indiqué)')+' - '+HOME.nom, '', 'Message :', txt, '', '--- Informations techniques ---',
+    'Maison de repos : '+HOME.nom, 'Version du formulaire : '+VERSION, 'Date : '+iso(n)+' '+pad(n.getHours())+':'+pad(n.getMinutes()), 'Page : '+location.pathname.split('/').pop(), 'Écran : '+screen.width+'x'+screen.height, 'Appareil : '+ua].join('\n');
+  const sujet = simple('[Formulaire] '+type+' - '+HOME.nom), base = 'mailto:'+CONFIG.emailRemarques+'?subject='+encodeURIComponent(sujet)+'&body=';
+  try { navigator.clipboard.writeText(corps).catch(() => {}); } catch(e){}
+  let url = base+encodeURIComponent(corps.replace(/\n/g, '\r\n'));
+  if (url.length > CONFIG.mailMax){ url = base+encodeURIComponent('>>> Appuyez sur Ctrl + V pour coller votre message <<<\r\n\r\n'); toast('Message copié : collez-le dans le mail (Ctrl + V).'); }
+  window.location.href = url; fermerRem(); $('#rem-txt').value = ''; $$('input[name="rem-type"]').forEach(x => { x.checked = false; });
+});
 let mode = 'new';
 function majPhrase(){
   const v = (txt, vide) => txt ? '<b>'+esc(txt)+'</b>' : '<span class="vide">'+vide+'</span>', p = [];
