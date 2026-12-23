@@ -68,7 +68,10 @@ textarea{min-height:70px}
 #recap pre{white-space:pre-wrap;font:16px/1.5 Arial,sans-serif;background:#f6f7f9;border:1px solid var(--line);border-radius:10px;padding:12px}
 .hint{font-size:.78em}
 .modes{display:flex;gap:6px;margin:0 0 12px}
-.modes button{flex:1;font:inherit;font-weight:bold;padding:11px 6px;border:2px solid #b9bcc4;border-radius:12px;background:#fff;cursor:pointer;font-size:.9em}
+.modes{flex-wrap:wrap}
+.modes button{flex:1 1 45%;font:inherit;font-weight:bold;padding:10px 6px;border:2px solid #b9bcc4;border-radius:12px;background:#fff;cursor:pointer;font-size:.88em}
+.aidebox{background:#eaf4ff;border:1px solid #b6d4f2;border-radius:10px;padding:9px 12px;margin:0 0 12px;position:sticky;top:0;z-index:5;font-size:.92em}
+.badge{display:inline-block;background:#fff3cd;border:1px solid #e6c36a;border-radius:8px;padding:0 6px;font-size:.75em;font-weight:bold;margin-left:6px}
 .modes button.on{border-color:var(--red);background:var(--red);color:#fff}
 .rdv{border:2px solid #d5d5db;border-radius:12px;padding:12px;margin:12px 0;background:#fcfcfd}
 .rdv-head{display:flex;justify-content:space-between;align-items:center}
@@ -98,6 +101,7 @@ footer{max-width:760px;margin:0 auto;padding:6px 14px 20px;color:var(--muted);fo
   <button type="button" data-m="new" class="on">➕ Nouvelle demande</button>
   <button type="button" data-m="modif">✏ Modifier</button>
   <button type="button" data-m="annul">✖ Annuler</button>
+  <button type="button" data-m="res">👥 Résidents</button>
 </nav>
 <details class="aide" id="aide"><summary>❓ Mode d'emploi (30 secondes)</summary>
   <p><b>Nouvelle demande</b> (au moins 5 jours ouvrables avant le transport) :</p>
@@ -107,8 +111,9 @@ footer{max-width:760px;margin:0 auto;padding:6px 14px 20px;color:var(--muted);fo
     <li><b>Trajet</b>, puis <b>votre prénom</b> et votre téléphone.</li>
     <li>Appuyez sur <b>Vérifier ma demande</b>, relisez, puis <b>Envoyer</b> : votre messagerie s'ouvre avec le mail prêt. Il reste à l'envoyer.</li>
   </ol>
-  <p><b>Résident déjà venu :</b> « même demande » remplit tout, il reste à choisir la date. ⭐ = résident habituel, ✕ = le retirer de la liste.</p>
-  <p><b>Modifier ou annuler :</b> les 10 dernières demandes envoyées s'affichent. Touchez celle qui change : tout se remplit.</p>
+  <p><b>Vos résidents :</b> ouvrez l'onglet <b>👥 Résidents</b> et ajoutez-les une seule fois (nom, date de naissance, mobilité). Ensuite, en haut de chaque formulaire, touchez « Choisir un résident » : tout se remplit seul. Un petit cadre bleu vous aide pendant l'encodage. Pensez à <b>sauvegarder la liste</b> de temps en temps.</p>
+  <p><b>Déjà venu ?</b> Après avoir choisi le résident, le bouton « ↻ Reprendre sa dernière demande » remplit aussi le rendez-vous : il reste à choisir la date.</p>
+  <p><b>Modifier ou annuler :</b> choisissez le résident dans la liste : ses prochaines demandes s'affichent, touchez celle qui change. Sans résident choisi, les 10 dernières demandes envoyées sont proposées.</p>
   <p><b>Urgent ou moins de 5 jours ouvrables ?</b> Téléphonez au <b class="cfg-tel"></b> (<span class="cfg-hor"></span>).</p>
 </details>
 
@@ -127,17 +132,72 @@ footer{max-width:760px;margin:0 auto;padding:6px 14px 20px;color:var(--muted);fo
   </section>
 </div>
 
+<div id="form-res" hidden>
+<section id="res-liste">
+  <h2>👥 Résidents de la maison</h2>
+  <p class="hint">Encodez vos résidents <b>une seule fois</b>. Ensuite, dans « Nouvelle demande », « Modifier » et « Annuler », il suffit de les choisir dans la liste : nom, date de naissance et mobilité se remplissent seuls.</p>
+  <button class="btn big" id="rs-new" type="button">➕ Ajouter un résident</button>
+  <input type="search" id="rs-q" placeholder="🔍 Chercher un résident…" maxlength="40" hidden style="margin-top:12px">
+  <div class="fiches" id="rs-list" style="max-height:none"></div>
+  <p class="hint" id="rs-count"></p>
+  <p class="hint">💡 Un résident parti ou décédé : touchez ✕ pour le retirer. Un résident dont la situation change (nouvelle chaise…) : touchez son nom pour corriger sa fiche.</p>
+  <p style="display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 0"><button class="link" id="rs-save" type="button">💾 Sauvegarder la liste (fichier)</button><label class="link" style="cursor:pointer">📂 Charger une liste<input type="file" id="rs-file" accept=".json,application/json" hidden></label></p>
+  <p class="hint">La liste est gardée dans ce navigateur, sur cet ordinateur. Sauvegardez-la de temps en temps : si les données du navigateur sont effacées, vous la rechargez en quelques secondes.</p>
+</section>
+<section id="rs-edit" hidden>
+  <h2 id="rs-titre">Nouveau résident</h2>
+  <div class="aidebox" id="rs-aide">💡 Touchez un champ : l'aide s'affiche ici.</div>
+  <div id="rs-err" class="warn" hidden></div>
+  <div class="row">
+    <div><label for="rs-nom" style="margin-top:0">NOM</label><input type="text" id="rs-nom" data-fmt="nom" data-aide="Écrivez le nom de famille. Il se met en majuscules tout seul. Exemple : DUPONT." autocomplete="off" maxlength="40"></div>
+    <div><label for="rs-prenom" style="margin-top:0">Prénom</label><input type="text" id="rs-prenom" data-fmt="prenom" data-aide="Écrivez le prénom. La première lettre se met en majuscule toute seule. Exemple : Marie." autocomplete="off" maxlength="40"></div>
+  </div>
+  <label for="rs-naiss">Date de naissance <span class="hint">JJ/MM/AAAA</span></label>
+  <input type="text" id="rs-naiss" data-fmt="date" data-aide="Elle figure sur la carte d'identité. Tapez seulement les chiffres : les barres se mettent toutes seules. Exemple : 05031938 devient 05/03/1938." inputmode="numeric" placeholder="05/03/1938" maxlength="10" autocomplete="off">
+  <div class="hint" id="rs-naiss-msg" style="color:#b00020;font-weight:bold"></div>
+  <label for="rs-mob">Comment se déplace-t-il ? <span class="hint">son état habituel</span></label>
+  <select id="rs-mob" data-aide="Choisissez le mode de déplacement habituel du résident. Pour une chaise roulante, vous pourrez préciser si elle est normale, électrique, large ou haute.">
+    <option value="">– Choisir –</option><option value="valide">🚶 Valide (marche seul)</option><option value="devant">🪑 Chaise roulante – peut s'asseoir devant</option><option value="chaise">♿ Chaise roulante – véhicule adapté</option><option value="deamb">🦯 Déambulateur</option><option value="beq">🩼 Béquilles / canne</option><option value="autre">✍ Autre</option></select>
+  <div id="rs-chaise" class="box" hidden data-aide="Cochez « normale » si c'est une chaise ordinaire. Sinon cochez ce qui s'applique : électrique, large, haute (avec la hauteur en cm) ou résident de plus de 100 kg.">
+    <b>La chaise est :</b>
+    <label class="chk"><input type="checkbox" id="rs-c-norm" checked><span>normale</span></label>
+    <label class="chk"><input type="checkbox" id="rs-c-elec"><span>électrique</span></label>
+    <label class="chk"><input type="checkbox" id="rs-c-large"><span>large</span></label>
+    <label class="chk"><input type="checkbox" id="rs-c-haute"><span>haute</span></label>
+    <div id="rs-f-haute" hidden><label for="rs-haute-cm" style="margin-top:0">Hauteur (cm)</label><input type="number" id="rs-haute-cm" min="60" max="200" inputmode="numeric" data-aide="Mesurez la hauteur de la chaise, en centimètres (entre 60 et 200)."></div>
+    <label class="chk"><input type="checkbox" id="rs-c-poids"><span>résident de plus de 100 kg</span></label>
+  </div>
+  <div id="rs-f-autre" hidden><label for="rs-mob-autre">Précisez</label><input type="text" id="rs-mob-autre" maxlength="80" data-aide="Décrivez en quelques mots comment le résident se déplace."></div>
+  <span class="lbl">Oxygène portatif ?</span>
+  <div class="tiles" style="grid-template-columns:1fr 1fr" data-aide="Choisissez « Oui » si le résident doit emporter une bouteille d'oxygène. Le chauffeur en sera informé.">
+    <label class="tile"><input type="radio" name="rs-oxy" value="NON" checked><span>Non</span></label>
+    <label class="tile oxy"><input type="radio" name="rs-oxy" value="OUI"><span>⚠ Oui, oxygène</span></label>
+  </div>
+  <div class="row">
+    <div><label for="rs-accomp">Accompagnants <span class="hint">habituels</span></label><select id="rs-accomp" data-aide="Nombre de personnes qui accompagnent d'habitude le résident (famille, infirmière…). Laissez « Aucun » si personne."><option value="0">Aucun</option><option value="1">1 accompagnant</option><option value="2">2 accompagnants</option></select></div>
+    <div id="rs-f-aqui" hidden><label for="rs-aqui">Qui ?</label><input type="text" id="rs-aqui" maxlength="60" data-aide="Par exemple : famille, infirmière."></div>
+  </div>
+  <span class="lbl">Peut-il rester seul en salle d'attente ?</span>
+  <div class="tiles" style="grid-template-columns:1fr 1fr" data-aide="Répondez « Non » si quelqu'un doit rester avec le résident pendant l'attente. Vous pouvez laisser vide.">
+    <label class="tile sm"><input type="radio" name="rs-seul" value="Oui"><span>Oui</span></label>
+    <label class="tile sm"><input type="radio" name="rs-seul" value="Non"><span>Non, il faut rester avec lui</span></label>
+  </div>
+  <label for="rs-rem">Remarque sur la mobilité <span class="hint">(facultatif)</span></label>
+  <input type="text" id="rs-rem" maxlength="120" data-aide="Une information utile au chauffeur : par exemple « marche difficilement », « craint les escaliers ». Pas de diagnostic médical.">
+  <div style="display:flex;gap:10px;margin-top:16px"><button class="btn" id="rs-ok" type="button" style="flex:2">✔ Enregistrer</button><button class="btn sec" id="rs-cancel" type="button" style="flex:1">Annuler</button></div>
+</section>
+</div>
+
 <div id="form">
 
 <div id="bandeau" class="warn"></div>
 
 <section id="s1">
   <h2><span class="n">1</span>Pour qui ?</h2>
-  <div id="fiches-box" hidden>
-    <span class="lbl" style="margin-top:0">Résident déjà demandé : touchez son nom</span>
-    <input type="search" id="fq" placeholder="🔍 Chercher un résident…" maxlength="40" hidden>
-    <div class="fiches" id="fiches"></div>
-  </div>
+  <label for="pick" style="margin-top:0">Choisir un résident <span class="hint">touchez le champ et choisissez dans la liste : tout se remplit seul</span></label>
+  <div class="rel"><input type="text" id="pick" autocomplete="off" maxlength="40" placeholder="🔍 Choisir dans la liste des résidents…"></div>
+  <p class="hint" id="pick-vide" hidden>La liste est vide pour le moment. Ouvrez l'onglet « 👥 Résidents » pour encoder vos résidents, ou tapez simplement le nom ci-dessous.</p>
+  <div id="reprise" class="box" hidden></div>
   <div class="row">
     <div><label for="nom">NOM <span class="hint">(se met en majuscules tout seul)</span></label><input type="text" id="nom" data-fmt="nom" autocomplete="off" maxlength="40"></div>
     <div><label for="prenom">Prénom</label><input type="text" id="prenom" data-fmt="prenom" autocomplete="off" maxlength="40"></div>
@@ -241,6 +301,8 @@ footer{max-width:760px;margin:0 auto;padding:6px 14px 20px;color:var(--muted);fo
 <form id="form-annul" hidden onsubmit="return false">
   <section>
     <h2><span class="n">1</span>Quel transport annuler ?</h2>
+    <label for="an-pick" style="margin-top:0">Choisir un résident <span class="hint">tout se remplit seul</span></label>
+    <div class="rel"><input type="text" id="an-pick" autocomplete="off" maxlength="40" placeholder="🔍 Choisir dans la liste des résidents…"></div>
     <div class="recents" id="an-recents" hidden><b>Mes dernières demandes</b> <span class="hint">touchez celle à annuler</span><div id="an-recents-btns"></div></div>
     <div class="row"><div><label for="an-nom">NOM</label><input type="text" id="an-nom" data-fmt="nom" autocomplete="off" maxlength="40"></div>
       <div><label for="an-prenom">Prénom</label><input type="text" id="an-prenom" data-fmt="prenom" autocomplete="off" maxlength="40"></div></div>
@@ -262,6 +324,8 @@ footer{max-width:760px;margin:0 auto;padding:6px 14px 20px;color:var(--muted);fo
 <form id="form-modif" hidden onsubmit="return false">
   <section>
     <h2><span class="n">1</span>Quel transport modifier ?</h2>
+    <label for="mo-pick" style="margin-top:0">Choisir un résident <span class="hint">tout se remplit seul</span></label>
+    <div class="rel"><input type="text" id="mo-pick" autocomplete="off" maxlength="40" placeholder="🔍 Choisir dans la liste des résidents…"></div>
     <div class="recents" id="mo-recents" hidden><b>Mes dernières demandes</b> <span class="hint">touchez celle à modifier</span><div id="mo-recents-btns"></div></div>
     <div class="row"><div><label for="mo-nom">NOM</label><input type="text" id="mo-nom" data-fmt="nom" autocomplete="off" maxlength="40"></div>
       <div><label for="mo-prenom">Prénom</label><input type="text" id="mo-prenom" data-fmt="prenom" autocomplete="off" maxlength="40"></div></div>
@@ -960,40 +1024,134 @@ function erreursRdv(d){
 const etoile = r => r.fixe===true || (r.fixe!==false && (r.u||[r.t]).filter(x => x > Date.now()-90*JOUR).length >= 3);
 const dernierUsage = r => Math.max.apply(null, (r.u||[r.t]).concat(r.vu||0));
 function lireFiches(){
-  const tous = lire(K_RES, []), l = tous.filter(x => etoile(x) || dernierUsage(x) > Date.now()-180*JOUR);
+  const tous = lire(K_RES, []), l = tous.filter(x => x.manuel || etoile(x) || dernierUsage(x) > Date.now()-180*JOUR);
   if (l.length!==tous.length) ecrire(K_RES, l);
   return l.slice().sort((a,b) => (etoile(b)-etoile(a)) || (dernierUsage(b)-dernierUsage(a)));
 }
 const cleF = r => norm(r.nom+'|'+r.prenom);
 const rdvsDe = t => t ? (t.rdv || [{ dest:t.dest, spec:t.spec, adr:t.adr, adrinc:t.adrinc, type:t.type, choix:t.choix, choixTxt:t.choixTxt, motif:t.motif, med:t.med, medInc:t.medInc, svc:t.svc, extra:t.extra, heure:t.heure }]) : [];
-function majFiches(){
-  const l = lireFiches(), q = norm($('#fq').value);
-  $('#fiches-box').hidden = !l.length; $('#fq').hidden = l.length<=8;
-  const box = $('#fiches'); box.innerHTML = '';
+/* ===================== LISTE DES RÉSIDENTS ===================== */
+const parNom = (a, b) => a.nom.localeCompare(b.nom, 'fr') || a.prenom.localeCompare(b.prenom, 'fr');
+const ficheDe = k => lire(K_RES, []).find(x => cleF(x)===k);
+const incomplete = r => !r.naiss || !validBirth(r.naiss) || !(r.mob && r.mob.mob);
+function libMob(m){
+  m = m || {}; if (!m.mob) return 'mobilité à compléter';
+  const L = { valide:'Valide', devant:'Chaise (devant)', deamb:'Déambulateur', beq:'Béquilles / canne', autre:'Autre' }; let t;
+  if (m.mob==='chaise'){ const x = []; if (m['c-norm']) x.push('normale'); if (m['c-elec']) x.push('électrique'); if (m['c-large']) x.push('large'); if (m['c-haute']) x.push('haute'+(m.hcm ? ' '+m.hcm+' cm' : '')); if (m['c-poids']) x.push('+100 kg'); t = 'Chaise '+(x.join(', ') || 'normale'); }
+  else t = L[m.mob] || m.mob;
+  return t+(m.oxy==='OUI' ? ' · oxygène' : '');
+}
+const itemsResidents = () => lireFiches().sort(parNom).map(r => ({ v:r.nom+' '+r.prenom, k:cleF(r), cherche:r.naiss||'', sub:(r.naiss || 'date de naissance à compléter')+' · '+libMob(r.mob) }));
+function majPicker(){ $('#pick-vide').hidden = lireFiches().length>0; }
+function majFiches(){ rsListe(); majPicker(); }
+let rsEdit = '';
+function rsListe(){
+  const l = lireFiches().sort(parNom), q = norm($('#rs-q').value);
+  $('#rs-q').hidden = l.length<=8;
+  const box = $('#rs-list'); box.innerHTML = ''; box.hidden = !l.length;
   l.filter(r => !q || l.length<=8 || norm(r.nom+' '+r.prenom).includes(q)).forEach(r => {
     const d = document.createElement('div'); d.className = 'fiche';
     const b = document.createElement('button'); b.type = 'button'; b.className = 'nom';
-    const rs = rdvsDe(r.last), h = rs.map(x => x.heure).filter(Boolean).sort()[0], sub = rs.length ? '↻ '+rs.map(x => x.dest || 'même lieu').filter((v, i, a) => a.indexOf(v)===i).join(' + ')+(h ? ' · '+hh(h) : '')+(rs.length>1 ? ' ('+rs.length+' rdv)' : '') : '';
-    b.innerHTML = esc(r.nom+' '+r.prenom)+(sub ? '<small>'+esc(sub)+'</small>' : '');
-    b.addEventListener('click', () => appliquerFiche(r, true)); d.appendChild(b);
-    if (rs.length){ const s = document.createElement('button'); s.type = 'button'; s.className = 'link'; s.textContent = 'personne seule'; s.style.fontSize = '.8em'; s.addEventListener('click', () => appliquerFiche(r, false)); d.appendChild(s); }
-    const e = document.createElement('button'); e.type = 'button'; e.className = 'ico'; e.textContent = etoile(r) ? '⭐' : '☆'; e.title = 'Habitué';
-    e.addEventListener('click', () => majFiche(r, x => { x.fixe = !etoile(x); })); d.appendChild(e);
-    const x = document.createElement('button'); x.type = 'button'; x.className = 'ico'; x.textContent = '✕'; x.title = 'Retirer';
-    x.addEventListener('click', () => { if (!confirm('Retirer '+r.nom+' '+r.prenom+' de la liste de cet appareil ?')) return; ecrire(K_RES, lire(K_RES, []).filter(y => cleF(y)!==cleF(r))); majFiches(); });
-    d.appendChild(x);
-    if (etoile(r) && dernierUsage(r) < Date.now()-60*JOUR && !(r.vu > Date.now()-60*JOUR)){
-      const p = document.createElement('div'); p.style.cssText = 'flex:1 1 100%;font-size:.85em;background:#fff8e1;border-radius:8px;padding:5px 8px';
-      p.append('Plus de demande depuis 2 mois – toujours là ? ');
-      const g = document.createElement('button'); g.type = 'button'; g.className = 'link'; g.textContent = 'Garder'; g.addEventListener('click', () => majFiche(r, y => { y.vu = Date.now(); }));
-      const rt = document.createElement('button'); rt.type = 'button'; rt.className = 'link'; rt.textContent = 'Retirer'; rt.addEventListener('click', () => x.click());
-      p.append(g, ' · ', rt); d.appendChild(p);
-    }
-    box.appendChild(d);
+    b.innerHTML = esc(r.nom+' '+r.prenom)+(incomplete(r) ? '<span class="badge">à compléter</span>' : '')+'<small>'+esc((r.naiss || 'date de naissance ?')+' · '+libMob(r.mob))+'</small>';
+    b.addEventListener('click', () => rsOuvrir(r)); d.appendChild(b);
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'ico'; x.textContent = '✕'; x.title = 'Retirer ce résident';
+    x.addEventListener('click', () => { if (!confirm('Retirer '+r.nom+' '+r.prenom+' de la liste ?\n(à faire pour un résident parti ou décédé)')) return; ecrire(K_RES, lire(K_RES, []).filter(y => cleF(y)!==cleF(r))); majFiches(); });
+    d.appendChild(x); box.appendChild(d);
   });
+  $('#rs-count').textContent = l.length ? l.length+' résident'+(l.length>1 ? 's' : '')+' dans la liste.' : "Aucun résident pour le moment : touchez « Ajouter un résident ».";
 }
-const majFiche = (r, fn) => { ecrire(K_RES, lire(K_RES, []).map(x => { if (cleF(x)===cleF(r)) fn(x); return x; })); majFiches(); };
-$('#fq').addEventListener('input', majFiches);
+$('#rs-q').addEventListener('input', rsListe);
+const RS_CH = ['c-norm','c-elec','c-large','c-haute','c-poids'];
+function rsMajForm(){
+  const m = $('#rs-mob').value;
+  $('#rs-chaise').hidden = m!=='chaise'; $('#rs-f-autre').hidden = m!=='autre'; $('#rs-f-haute').hidden = !$('#rs-c-haute').checked; $('#rs-f-aqui').hidden = $('#rs-accomp').value==='0';
+}
+function rsOuvrir(r){
+  rsEdit = r ? cleF(r) : ''; const m = (r && r.mob) || {};
+  $('#res-liste').hidden = true; $('#rs-edit').hidden = false; $('#rs-err').hidden = true; $('#rs-naiss-msg').textContent = '';
+  $('#rs-titre').textContent = r ? 'Modifier : '+r.nom+' '+r.prenom : 'Nouveau résident';
+  $('#rs-nom').value = r ? r.nom : ''; $('#rs-prenom').value = r ? r.prenom : ''; $('#rs-naiss').value = r ? (r.naiss||'') : '';
+  $('#rs-mob').value = m.mob || ''; RS_CH.forEach(c => { $('#rs-'+c).checked = r ? !!m[c] : c==='c-norm'; });
+  if (m.mob==='chaise' && !RS_CH.some(c => $('#rs-'+c).checked)) $('#rs-c-norm').checked = true;
+  $('#rs-haute-cm').value = m.hcm || ''; $('#rs-mob-autre').value = m.mautre || ''; $('#rs-rem').value = m.rem || '';
+  $$('input[name="rs-oxy"]').forEach(x => { x.checked = x.value===(m.oxy || 'NON'); });
+  $$('input[name="rs-seul"]').forEach(x => { x.checked = !!m.seul && x.value===m.seul; });
+  $('#rs-accomp').value = m.accomp || '0'; $('#rs-aqui').value = m.aqui || '';
+  $('#rs-aide').textContent = "💡 Touchez un champ : l'aide s'affiche ici."; $$('#rs-edit .bad').forEach(e => e.classList.remove('bad')); $$('#rs-edit .msg.e').forEach(e => e.remove());
+  rsMajForm(); window.scrollTo(0, 0); setTimeout(() => { if (!r) $('#rs-nom').focus({ preventScroll:true }); }, 50);
+}
+function rsFermer(){ $('#rs-edit').hidden = true; $('#res-liste').hidden = false; rsListe(); }
+RS_CH.slice(1).forEach(c => $('#rs-'+c).addEventListener('change', () => { if ($('#rs-'+c).checked) $('#rs-c-norm').checked = false; else if (!RS_CH.slice(1).some(x => $('#rs-'+x).checked)) $('#rs-c-norm').checked = true; rsMajForm(); }));
+$('#rs-c-norm').addEventListener('change', () => { if ($('#rs-c-norm').checked) RS_CH.slice(1).forEach(x => { $('#rs-'+x).checked = false; }); else if (!RS_CH.slice(1).some(x => $('#rs-'+x).checked)) $('#rs-c-norm').checked = true; rsMajForm(); });
+$('#rs-mob').addEventListener('change', () => { if ($('#rs-mob').value==='chaise' && !RS_CH.some(c => $('#rs-'+c).checked)) $('#rs-c-norm').checked = true; rsMajForm(); });
+$('#rs-accomp').addEventListener('change', rsMajForm);
+$('#rs-naiss').addEventListener('input', () => { const v = $('#rs-naiss').value; $('#rs-naiss-msg').textContent = v.length===10 && !validBirth(v) ? 'Cette date semble incorrecte. Format : JJ/MM/AAAA, par exemple 05/03/1938.' : ''; });
+document.addEventListener('focusin', e => { const a = e.target.closest && e.target.closest('#rs-edit [data-aide]'); if (a) $('#rs-aide').textContent = '💡 '+a.dataset.aide; });
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('#rs-edit [data-aide]'); if (a) $('#rs-aide').textContent = '💡 '+a.dataset.aide; });
+$('#rs-edit').addEventListener('input', () => { $('#rs-err').hidden = true; });
+$('#rs-new').addEventListener('click', () => rsOuvrir(null));
+$('#rs-cancel').addEventListener('click', rsFermer);
+$('#rs-ok').addEventListener('click', () => {
+  const nom = $('#rs-nom').value.trim().toUpperCase(), prenom = $('#rs-prenom').value.trim(), naiss = $('#rs-naiss').value.trim(), mob = $('#rs-mob').value, E = [];
+  if (!nom) E.push({ id:'rs-nom', msg:'Indiquez le NOM du résident.' });
+  if (!prenom) E.push({ id:'rs-prenom', msg:'Indiquez le prénom du résident.' });
+  if (!naiss) E.push({ id:'rs-naiss', msg:"Indiquez la date de naissance (elle figure sur la carte d'identité)." }); else if (!validBirth(naiss)) E.push({ id:'rs-naiss', msg:'Date de naissance incorrecte. Format : JJ/MM/AAAA, par exemple 05/03/1938.' });
+  if (!mob) E.push({ id:'rs-mob', msg:'Choisissez comment le résident se déplace.' });
+  else if (mob==='autre' && !$('#rs-mob-autre').value.trim()) E.push({ id:'rs-mob-autre', msg:'Précisez la mobilité.' });
+  else if (mob==='chaise' && $('#rs-c-haute').checked){ const v = Number($('#rs-haute-cm').value); if ($('#rs-haute-cm').value==='' || !(v>=60 && v<=200)) E.push({ id:'rs-haute-cm', msg:'Indiquez la hauteur en cm (entre 60 et 200).' }); }
+  const cle = cleF({ nom, prenom });
+  if (nom && prenom && cle!==rsEdit && ficheDe(cle)) E.push({ id:'rs-nom', msg:'Ce résident est déjà dans la liste : retournez à la liste et touchez son nom pour le modifier.' });
+  $$('#rs-edit .bad').forEach(e => e.classList.remove('bad'));
+  if (E.length){ const b = $('#rs-err'); b.hidden = false; b.innerHTML = '<b>À corriger :</b><br>'+E.map(e => '• '+esc(e.msg)).join('<br>'); E.forEach(e => { const el = $('#'+e.id); if (el) el.classList.add('bad'); }); b.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+  const o = { mob, hcm: mob==='chaise' && $('#rs-c-haute').checked ? $('#rs-haute-cm').value : '', mautre: mob==='autre' ? $('#rs-mob-autre').value.trim() : '', rem: $('#rs-rem').value.trim(), oxy: (document.querySelector('input[name="rs-oxy"]:checked')||{}).value || 'NON', seul: (document.querySelector('input[name="rs-seul"]:checked')||{}).value || '', accomp: $('#rs-accomp').value, aqui: $('#rs-accomp').value==='0' ? '' : $('#rs-aqui').value.trim() };
+  RS_CH.forEach(c => { o[c] = mob==='chaise' && $('#rs-'+c).checked; });
+  const tous = lire(K_RES, []), ancien = tous.find(x => cleF(x)===rsEdit);
+  const r = Object.assign({}, ancien || { t: Date.now(), u: [] }, { nom, prenom, naiss, mob: o, manuel: true });
+  ecrire(K_RES, [r].concat(tous.filter(x => cleF(x)!==rsEdit && cleF(x)!==cle)));
+  rsFermer(); majPicker(); toast(ancien ? 'Fiche mise à jour.' : 'Résident ajouté à la liste.');
+});
+$('#rs-save').addEventListener('click', () => {
+  const l = lire(K_RES, []); if (!l.length){ toast('La liste est vide : rien à sauvegarder.'); return; }
+  const blob = new Blob([JSON.stringify({ maison: HOME.court, date: iso(new Date()), residents: l }, null, 1)], { type:'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'residents-'+HOME.court+'-'+iso(new Date())+'.json'; document.body.appendChild(a); a.click(); a.remove();
+  toast('Liste sauvegardée dans votre dossier « Téléchargements ».');
+});
+$('#rs-file').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return; const fr = new FileReader();
+  fr.onload = () => {
+    try {
+      const j = JSON.parse(fr.result), l = Array.isArray(j) ? j : j.residents; if (!Array.isArray(l)) throw 0;
+      const tous = lire(K_RES, []); let n = 0, m = 0;
+      l.filter(r => r && typeof r.nom==='string' && typeof r.prenom==='string' && r.nom && r.prenom).forEach(r => { const i = tous.findIndex(x => cleF(x)===cleF(r)); if (i<0){ tous.push(r); n++; } else if ((r.t||0) >= (tous[i].t||0)){ tous[i] = r; m++; } });
+      ecrire(K_RES, tous); majFiches(); toast(n+' ajouté'+(n>1?'s':'')+', '+m+' mis à jour.');
+    } catch(x){ toast("Ce fichier n'est pas une liste de résidents valide."); }
+    e.target.value = '';
+  };
+  fr.readAsText(f);
+});
+/* choisir un résident : nouvelle demande */
+suggest($('#pick'), itemsResidents, it => { const r = ficheDe(it.k); if (!r) return; appliquerFiche(r, false, false); montrerReprise(r); });
+function montrerReprise(r){
+  const b = $('#reprise'), rs = rdvsDe(r.last); b.innerHTML = ''; b.hidden = !rs.length; if (!rs.length) return;
+  const h = rs.map(x => x.heure).filter(Boolean).sort()[0], dest = rs.map(x => x.dest).filter((v, i, a) => v && a.indexOf(v)===i).join(' + ');
+  const t = document.createElement('div'); t.innerHTML = '<b>Dernière demande de '+esc(r.prenom)+' :</b> '+esc(dest || 'même lieu')+(h ? ' · '+hh(h) : '')+(rs.length>1 ? ' ('+rs.length+' rendez-vous)' : '');
+  const k = document.createElement('button'); k.type = 'button'; k.className = 'btn sec'; k.style.marginTop = '8px'; k.textContent = '↻ Reprendre cette demande';
+  k.addEventListener('click', () => { appliquerFiche(r, true, true); b.hidden = true; });
+  b.append(t, k);
+}
+$('#pick').addEventListener('input', () => { if (!$('#pick').value) $('#reprise').hidden = true; });
+/* choisir un résident : modifier / annuler */
+['an', 'mo'].forEach(p => {
+  suggest($('#'+p+'-pick'), itemsResidents, it => { const r = ficheDe(it.k); if (r) pickLog(p, r); });
+  ['nom', 'prenom'].forEach(f => $('#'+p+'-'+f).addEventListener('input', () => { $('#'+p+'-pick').dataset.cle = ''; }));
+});
+function pickLog(p, r){
+  $('#'+p+'-nom').value = r.nom; $('#'+p+'-prenom').value = r.prenom; $('#'+p+'-naiss').value = r.naiss || '';
+  $('#'+p+'-pick').dataset.cle = cleF(r); majRecents();
+  const l = lireLog().filter(x => cleF(x)===cleF(r) && x.date >= TODAY);
+  if (l.length===1) appliquerLog(p, l[0]);
+  else { majPhrase(); toast(l.length ? 'Résident rempli : touchez sa demande.' : 'Résident rempli : indiquez la date du transport.'); }
+}
 const CHAISE = ['c-norm','c-elec','c-large','c-haute','c-poids'];
 function snapMob(){ const o = { mob: radio('mob'), hcm: $('#haute-cm').value, mautre: val('mob-autre'), rem: val('mob-rem'), oxy: radio('oxy'), seul: radio('seul'), accomp: $('#accomp').value, aqui: val('accomp-qui') }; CHAISE.forEach(c => { o[c] = $('#'+c).checked; }); return o; }
 function snapRdv(d){
@@ -1020,7 +1178,7 @@ function appliquerTransport(t){
   if (t.trajet) clickIn(document, 'input[name="trajet"][value="%"]', t.trajet); if (t.depart) clickIn(document, 'input[name="depart"][value="%"]', t.depart);
   $('#depart-adr').value = t.dadr || ''; $('#materiel').value = t.mat || ''; $('#remarques').value = t.rem || '';
 }
-function appliquerFiche(r, avecTransport){
+function appliquerFiche(r, avecTransport, scroll){
   $('#nom').value = r.nom; $('#prenom').value = r.prenom; $('#naiss').value = r.naiss || ''; $('#premier').checked = false;
   const m = r.mob || {};
   if (m.mob) clickIn(document, 'input[name="mob"][value="%"]', m.mob);
@@ -1031,16 +1189,20 @@ function appliquerFiche(r, avecTransport){
   if (refaire) appliquerTransport(r.last);
   majTout(); majPhrase();
   toast(refaire ? 'Même demande que la dernière fois : choisissez la DATE, puis vérifiez.' : 'Résident rempli : complétez le transport.');
-  $('#s2').scrollIntoView({ behavior:'smooth', block:'start' });
+  if (scroll!==false) $('#s2').scrollIntoView({ behavior:'smooth', block:'start' });
 }
 function sauverFiche(){
   const nom = val('nom').toUpperCase(), prenom = val('prenom'); if (!nom || !prenom) return;
   const tous = lire(K_RES, []), ancien = tous.find(x => cleF(x)===cleF({ nom, prenom }));
   const u = ((ancien && (ancien.u||[ancien.t])) || []).concat(Date.now()).filter(x => x > Date.now()-365*JOUR).slice(-12);
-  const r = { nom, prenom, naiss: val('naiss'), mob: snapMob(), t: Date.now(), u, last: snapTransport() };
+  let mobF = snapMob();
+  const sigMob = m => { m = m || {}; return [m.mob, CHAISE.map(c => !!m[c]).join(), m.hcm||'', m.mautre||'', m.oxy||'NON', m.seul||'', m.accomp||'0', m.aqui||''].join('|'); };
+  if (ancien && ancien.manuel && sigMob(ancien.mob)!==sigMob(mobF) && !confirm('La mobilité de '+nom+' '+prenom+' est différente de sa fiche ('+libMob(ancien.mob)+').\n\nMettre la fiche à jour avec cette demande ?\n\nOK = mettre à jour   Annuler = garder la fiche telle quelle')) mobF = ancien.mob;
+  const r = { nom, prenom, naiss: val('naiss'), mob: mobF, t: Date.now(), u, last: snapTransport() };
+  if (ancien && ancien.manuel) r.manuel = true;
   if (ancien && ancien.fixe!==undefined) r.fixe = ancien.fixe;
   let l = [r].concat(tous.filter(x => cleF(x)!==cleF(r)));
-  while (l.length > 40){ const i = l.map((x,k) => k).reverse().find(k => !etoile(l[k])); l.splice(i===undefined ? l.length-1 : i, 1); }
+  while (l.length > 200){ const i = l.map((x,k) => k).reverse().find(k => !etoile(l[k]) && !l[k].manuel); if (i===undefined) break; l.splice(i, 1); }
   ecrire(K_RES, l);
   const lieux = lireLieux();
   blocs().forEach(d => { if (autreD(d) && src(d)===d){ const s = snapRdv(d); if (!s.dest || !s.adr.trim()) return; const i = lieux.findIndex(x => norm(x.nom)===norm(s.dest)); if (i>=0) lieux.splice(i, 1); lieux.unshift({ nom:s.dest, spec:s.spec, adresse:s.adr }); } });
@@ -1207,19 +1369,23 @@ function logDemande(){
   const e = { nom: val('nom').toUpperCase(), prenom: val('prenom'), naiss: val('naiss'), date: $('#date').value, heure: items[0].h, dest: items.map(x => x.lieu).filter((v, i, a) => a.indexOf(v)===i).join(' + '), rec: !!recDates().length, t: Date.now() };
   ecrire(K_LOG, [e].concat(lireLog().filter(x => !(cleF(x)===cleF(e) && x.date===e.date))).slice(0, 30));
 }
+function appliquerLog(p, r){
+  $('#'+p+'-nom').value = r.nom; $('#'+p+'-prenom').value = r.prenom; $('#'+p+'-naiss').value = r.naiss || ''; $('#'+p+'-date').value = r.date; $('#'+p+'-dest').value = r.dest || '';
+  if (p==='an' && r.heure) $('#an-heure').value = r.heure;
+  if (r.rec) $('#'+p+'-serie').value = 'date';
+  majAlertes(); majPhrase(); toast('Demande reprise : '+(p==='an' ? 'indiquez la raison.' : 'cochez ce qui change.'));
+  (p==='an' ? $('#an-raisons') : $('#mo-quoi')).scrollIntoView({ behavior:'smooth', block:'center' });
+}
 function majRecents(){
   [['mo','#mo-recents'], ['an','#an-recents']].forEach(([p, sel]) => {
-    const l = lireLog().filter(x => x.date >= TODAY).slice(0, 10), box = $(sel+'-btns'); box.innerHTML = ''; $(sel).hidden = !l.length;
+    const cle = $('#'+p+'-pick').dataset.cle || '', tous = lireLog().filter(x => x.date >= TODAY), l = (cle ? tous.filter(x => cleF(x)===cle) : tous).slice(0, 10);
+    const box = $(sel+'-btns'), bx = $(sel); box.innerHTML = ''; bx.hidden = !(l.length || cle);
+    bx.querySelector('b').textContent = cle ? 'Demandes à venir de ce résident' : 'Mes dernières demandes';
+    if (cle && !l.length){ const m = document.createElement('div'); m.className = 'hint'; m.textContent = 'Aucune demande récente trouvée sur cet appareil pour ce résident : indiquez simplement la date du transport.'; box.appendChild(m); }
     l.forEach(r => {
       const b = document.createElement('button'); b.type = 'button';
       b.innerHTML = esc(r.nom+' '+r.prenom)+'<small>'+esc(libDate(r.date)+(r.heure ? ' · '+hh(r.heure) : '')+(r.dest ? ' · '+r.dest : '')+(r.rec ? ' · série' : ''))+'</small>';
-      b.addEventListener('click', () => {
-        $('#'+p+'-nom').value = r.nom; $('#'+p+'-prenom').value = r.prenom; $('#'+p+'-naiss').value = r.naiss || ''; $('#'+p+'-date').value = r.date; $('#'+p+'-dest').value = r.dest || '';
-        if (p==='an' && r.heure) $('#an-heure').value = r.heure;
-        if (r.rec) $('#'+p+'-serie').value = 'date';
-        majAlertes(); majPhrase(); toast('Demande reprise : '+(p==='an' ? 'indiquez la raison.' : 'cochez ce qui change.'));
-        (p==='an' ? $('#an-raisons') : $('#mo-quoi')).scrollIntoView({ behavior:'smooth', block:'center' });
-      });
+      b.addEventListener('click', () => appliquerLog(p, r));
       box.appendChild(b);
     });
   });
@@ -1353,7 +1519,8 @@ function majPhrase(){
 }
 function setMode(m){
   mode = m; $$('#modes button').forEach(b => b.classList.toggle('on', b.dataset.m===m));
-  $('#form').hidden = m!=='new'; $('#form-annul').hidden = m!=='annul'; $('#form-modif').hidden = m!=='modif';
+  $('#form').hidden = m!=='new'; $('#form-annul').hidden = m!=='annul'; $('#form-modif').hidden = m!=='modif'; $('#form-res').hidden = m!=='res';
+  $('#dem-zone').hidden = m==='res'; $('#barre').hidden = m==='res'; if (m==='res') rsFermer();
   $('#bandeau').hidden = m!=='new'; $('#errs').hidden = true; $$('.bad').forEach(e => e.classList.remove('bad')); $$('.msg.e').forEach(e => e.remove());
   if (m!=='new') majRecents(); majAlertes(); majPhrase(); window.scrollTo(0, 0);
 }
